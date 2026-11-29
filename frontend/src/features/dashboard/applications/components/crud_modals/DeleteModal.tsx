@@ -76,7 +76,7 @@ export function DeleteModal({ applicationId, isOpen, onClose }: DeleteModalProps
                     <Button
                         variant="secondary"
                         onClick={onClose}
-                        className="w-full border-zinc-300 bg-white/90 text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-zinc-200"
+                        className="w-full border-zinc-300 bg-white/90 text-zinc-700 hover:bg-zinc-50 dark:border-white/15 dark:bg-white/5 dark:text-zinc-200 dark:hover:bg-white/10"
                     >
                         Cancel
                     </Button>

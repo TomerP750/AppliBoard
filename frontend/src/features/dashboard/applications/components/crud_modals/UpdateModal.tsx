@@ -15,6 +15,7 @@ import { toast } from "react-toastify";
 import type { AxiosError } from "axios";
 import type { ApiErrorResponse } from "../../../../../shared/models/ApiErrorResponse";
 import { TextArea } from "../../../../../shared/ui/TextArea";
+import { getSelectClassName } from "../../../../../shared/ui/fieldClassNames";
 import { activityQueryKeys } from "../../../index/hooks/useRecentActivities";
 
 interface UpdateModalProps {
@@ -22,12 +23,6 @@ interface UpdateModalProps {
     isOpen: boolean;
     onClose: () => void;
 }
-
-const selectClasses =
-    "w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 transition-colors focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/40 dark:border-zinc-800 dark:bg-stone-800 dark:text-zinc-100";
-
-const selectErrorClasses =
-    "border-red-500 focus:border-red-500 focus:ring-red-500/20 dark:border-red-500";
 
 const fieldLabelClasses =
     "inline-flex items-center gap-2 text-sm font-medium text-zinc-700 dark:text-zinc-300";
@@ -161,7 +156,7 @@ export function UpdateModal({ application, isOpen, onClose }: UpdateModalProps) 
                                 disabled={isPending}
                                 aria-invalid={errors.status ? true : undefined}
                                 {...register("status", { required: "Status is required" })}
-                                className={`${selectClasses} ${errors.status ? selectErrorClasses : ""}`}
+                                className={getSelectClassName(Boolean(errors.status))}
                             >
                                 {Object.values(Status).map((status) => (
                                     <option key={status} value={status}>
@@ -187,7 +182,7 @@ export function UpdateModal({ application, isOpen, onClose }: UpdateModalProps) 
                                 disabled={isPending}
                                 aria-invalid={errors.position ? true : undefined}
                                 {...register("position", { required: "Position is required" })}
-                                className={`${selectClasses} ${errors.position ? selectErrorClasses : ""}`}
+                                className={getSelectClassName(Boolean(errors.position))}
                             >
                                 {Object.values(Position).map((position) => (
                                     <option key={position} value={position}>

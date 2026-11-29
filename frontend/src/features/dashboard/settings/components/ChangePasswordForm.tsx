@@ -28,7 +28,7 @@ export function ChangePasswordForm() {
     };
 
     return (
-        <section className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-zinc-900 sm:p-6">
+        <section className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-dark-surface sm:p-6">
             <div className="mb-6">
                 <h2 className="inline-flex items-center gap-2 text-xl font-semibold text-zinc-900 dark:text-zinc-100">
                     <LockIcon className="h-5 w-5" />
