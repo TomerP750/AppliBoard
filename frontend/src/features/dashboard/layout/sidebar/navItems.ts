@@ -1,4 +1,4 @@
-import { BarChart3, Briefcase, Home, Notebook, Settings, WandSparkles, type LucideIcon } from "lucide-react";
+import { BarChart3, Bell, Briefcase, Home, Notebook, Settings, WandSparkles, type LucideIcon } from "lucide-react";
 
 export type NavItem = {
     label: string;
@@ -38,6 +38,11 @@ export const navItems: NavItem[] = [
         label: "Analytics",
         to: "/dashboard/analytics",
         icon: BarChart3,
+    },
+    {
+        label: "Notifications",
+        to: "/dashboard/notifications",
+        icon: Bell,
     },
     {
         label: "Settings",

@@ -21,6 +21,7 @@ const DashboardIndex = lazy(() => import("../features/dashboard/index/pages/Dash
 const CvHelperPage = lazy(() => import("../features/cv_helper/pages/CvHelperPage"));
 const CreateCvPage = lazy(() => import("../features/cv_helper/pages/CreateCvPage"));
 const AdjustCvPage = lazy(() => import("../features/cv_helper/pages/AdjustCvPage"));
+const NotificationsPage = lazy(() => import("../features/dashboard/notifications/pages/NotificationsPage"));
 
 export function Routing() {
     return (
@@ -44,6 +45,7 @@ export function Routing() {
                     <Route path="ai-summary" element={<SuspenseWrapper><AiSummaryPage /></SuspenseWrapper>} />
                     <Route path="ai-summary/history" element={<SuspenseWrapper><AiSummaryHistoryPage /></SuspenseWrapper>} />
                     <Route path="applications" element={<SuspenseWrapper><ApplicationsPage /></SuspenseWrapper>} />
+                    <Route path="notifications" element={<SuspenseWrapper><NotificationsPage /></SuspenseWrapper>} />
                     <Route path="settings" element={<SuspenseWrapper><SettingsPage /></SuspenseWrapper>}>
                         <Route index element={<Navigate to="display" replace />} />
                         <Route path="display" element={<DisplaySection />} />
