@@ -1,34 +1,80 @@
-import { useId, useState } from "react";
+import { useFormContext } from "react-hook-form";
 import { Input } from "../../../shared/ui/Input";
+import type { CreateNewCvRequest } from "../models/CreateNewCvRequest";
+import { CV_FIELD_LIMITS } from "../models/cvFieldLimits";
+import { isNotBlank, PERSON_NAME_PATTERN } from "../utils/cvValidation";
+import { CvFormSection } from "./CvFormSection";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function CvPersonalDetails() {
-    const titleId = useId();
-    const [fullName, setFullName] = useState("");
-    const [role, setRole] = useState("");
+    const { register, formState: { errors } } = useFormContext<CreateNewCvRequest>();
 
     return (
-        <section aria-labelledby={titleId} className="min-w-0">
-            <h3 id={titleId} className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Your details</h3>
-            <p className="mt-1 text-sm leading-6 text-zinc-600 dark:text-zinc-400">Shown at the top of your CV.</p>
-
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <CvFormSection title="Personal details" description="Shown at the top of your CV.">
+            <div className="grid gap-4 sm:grid-cols-2">
                 <Input
                     label="Full name"
                     required
                     autoComplete="name"
-                    maxLength={100}
-                    value={fullName}
-                    onChange={(event) => setFullName(event.target.value)}
+                    maxLength={CV_FIELD_LIMITS.name}
+                    error={errors.name?.message}
+                    {...register("name", {
+                        required: "Enter your full name",
+                        // Trim first, so a stray space at the start or end isn't reported as an error.
+                        setValueAs: (value: string) => value.trim(),
+                        pattern: {
+                            value: PERSON_NAME_PATTERN,
+                            message: "Use letters only, with spaces, hyphens or apostrophes between names",
+                        },
+                    })}
                 />
                 <Input
-                    label="Role"
+                    label="Title"
                     required
                     autoComplete="organization-title"
-                    maxLength={100}
-                    value={role}
-                    onChange={(event) => setRole(event.target.value)}
+                    maxLength={CV_FIELD_LIMITS.title}
+                    error={errors.title?.message}
+                    {...register("title", { required: "Enter your professional title", validate: isNotBlank })}
+                />
+                <Input
+                    label="Email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    maxLength={CV_FIELD_LIMITS.email}
+                    error={errors.email?.message}
+                    {...register("email", {
+                        required: "Enter your email",
+                        pattern: { value: EMAIL_PATTERN, message: "Enter a valid email address" },
+                    })}
+                />
+                <Input
+                    label="Phone number"
+                    type="tel"
+                    autoComplete="tel"
+                    maxLength={CV_FIELD_LIMITS.phoneNumber}
+                    {...register("phoneNumber")}
+                />
+                <Input
+                    label="Location"
+                    autoComplete="address-level2"
+                    maxLength={CV_FIELD_LIMITS.location}
+                    {...register("location")}
+                />
+                <Input
+                    label="LinkedIn URL"
+                    type="url"
+                    maxLength={CV_FIELD_LIMITS.url}
+                    {...register("linkedInUrl")}
+                />
+                <Input
+                    label="GitHub URL"
+                    type="url"
+                    maxLength={CV_FIELD_LIMITS.url}
+                    {...register("githubUrl")}
                 />
             </div>
-        </section>
+        </CvFormSection>
     );
 }

@@ -5,12 +5,18 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
 public record CreateNewCvRequest(
         @NotBlank @Size(max = 150)
+        @Pattern(
+                // Qualified: the record header sits outside the record body, where the constant is declared.
+                regexp = CreateNewCvRequest.PERSON_NAME_PATTERN,
+                message = "Name can contain only letters, with spaces, hyphens or apostrophes between names"
+        )
         String name,
 
         @NotBlank @Size(max = 150)
@@ -52,6 +58,13 @@ public record CreateNewCvRequest(
         @NotNull
         CvLayout cvLayout
 ) {
+    /**
+     * Letters from any alphabet, with single spaces, hyphens or apostrophes between words
+     * ("Dana Levi", "Jean-Luc O'Neil"). Rejects digits and symbols ("1user").
+     * Same rule as PERSON_NAME_PATTERN in the frontend's cvValidation.ts.
+     */
+    public static final String PERSON_NAME_PATTERN = "^\\p{L}+(?:[ '-]\\p{L}+)*$";
+
     public record Experience(
             @NotBlank @Size(max = 150) String jobTitle,
             @NotBlank @Size(max = 150) String company,
