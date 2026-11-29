@@ -1,10 +1,9 @@
-import { ArrowLeft, CalendarDays, History } from "lucide-react";
+import { ArrowLeft, CalendarDays } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { usePaginationMetadata } from "../../../../../shared/hooks/usePaginationMetadata";
 import { Button } from "../../../../../shared/ui/Button";
 import { Pagination } from "../../../../../shared/ui/Pagination";
-import { DashboardHeader } from "../../../layout/dashboard_header/DashboardHeader";
 import { useWeeklyReviewHistory } from "../../hooks/useWeeklyReview";
 import { ReviewLoadError, ReviewLoading } from "../../shared/components/ReviewQueryStates";
 import { SummaryHistoryCard } from "../components/SummaryHistoryCard";
@@ -28,9 +27,7 @@ export function AiSummaryHistoryPage() {
 
     return (
         <section className="min-h-screen bg-zinc-100 p-4 pb-28 dark:bg-dark-background sm:p-6 md:pb-8 lg:p-8">
-            <DashboardHeader Icon={History} title="Review History" />
-
-            <main className="mx-auto mt-8 max-w-5xl sm:mt-10">
+            <main className="mx-auto max-w-5xl">
                 <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div>
                         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-300">

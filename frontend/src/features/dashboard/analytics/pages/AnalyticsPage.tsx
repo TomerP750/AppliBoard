@@ -1,5 +1,4 @@
-import { BarChart3, Briefcase, ClockIcon, Loader2, MessageSquare } from "lucide-react";
-import { DashboardHeader } from "../../layout/dashboard_header/DashboardHeader";
+import { Briefcase, ClockIcon, Loader2, MessageSquare } from "lucide-react";
 import { StatCard } from "../components/StatCard";
 import { WeeklySentChart } from "../components/WeeklySentChart";
 import { MonthlyResponsesChart } from "../components/MonthlyResponsesChart";
@@ -31,9 +30,7 @@ export default function AnalyticsPage() {
     return (
         <section className="min-h-screen p-6 pb-24 md:pb-6 bg-zinc-100 dark:bg-dark-background">
 
-            <DashboardHeader Icon={BarChart3} title={"Analytics"} />
-
-            <section className="max-w-8xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mt-10">
+            <section className="max-w-8xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
 
                 <StatCard title="Applications" value={totalApplicationsSent} color="blue" icon={Briefcase} /> 
             

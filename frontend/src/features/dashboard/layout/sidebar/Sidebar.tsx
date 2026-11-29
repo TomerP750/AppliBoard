@@ -1,12 +1,17 @@
-import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
+import { BellIcon, ChevronLeft, ChevronRight, LogOut } from "lucide-react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import appliboardIcon from "../../../../assets/appliboard-icon.svg";
 import { useTheme } from "../../../../shared/context/ThemeContext";
 import { Badge } from "../../../../shared/ui/Badge";
 import { useAuth } from "../../../authentication/contexts/AuthContext";
+import { NotificationMenu } from "../dashboard_header/notifications/NotificationMenu";
 import { useSidebarCollapsed } from "../hooks/useSidebarCollapsed";
 import { NavItemRow } from "./NavItemRow";
 import { navItems } from "./navItems";
+
+const sidebarIconButtonClassName =
+    "cursor-pointer rounded-md p-2 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40 dark:text-white/60 dark:hover:bg-white/5 dark:hover:text-white";
 
 export function Sidebar() {
 
@@ -14,6 +19,7 @@ export function Sidebar() {
     const { setTheme } = useTheme();
     const navigate = useNavigate();
     const { isCollapsed, toggleCollapsed } = useSidebarCollapsed();
+    const [isNotificationMenuOpen, setIsNotificationMenuOpen] = useState(false);
 
     const handleLogout = async () => {
         await logout();
@@ -92,18 +98,36 @@ export function Sidebar() {
                             )}
                         </div>
 
-                        {/* Logout */}
-                        <button
-                            className="cursor-pointer rounded-md p-2 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-950 dark:text-white/60 dark:hover:bg-white/5 dark:hover:text-white"
-                            aria-label="Logout"
-                            onClick={handleLogout}
-                        >
-                            <LogOut size={18} />
-                        </button>
+                        <div className={`flex items-center ${isCollapsed ? "flex-col gap-2" : "gap-1"}`}>
+                            <button
+                                type="button"
+                                className={sidebarIconButtonClassName}
+                                aria-label="Notifications"
+                                aria-expanded={isNotificationMenuOpen}
+                                aria-controls="notifications-menu"
+                                title="Notifications"
+                                onClick={() => setIsNotificationMenuOpen((isOpen) => !isOpen)}
+                            >
+                                <BellIcon size={18} aria-hidden="true" />
+                            </button>
+
+                            <button
+                                type="button"
+                                className={sidebarIconButtonClassName}
+                                aria-label="Logout"
+                                title="Logout"
+                                onClick={handleLogout}
+                            >
+                                <LogOut size={18} aria-hidden="true" />
+                            </button>
+                        </div>
                     </div>
                 </div>
 
             </div>
+
+            {/* Outside the clipped wrapper, so the panel can open beside the sidebar. */}
+            <NotificationMenu open={isNotificationMenuOpen} positionClassName="bottom-6 left-full ml-3" />
         </aside>
     );
 }

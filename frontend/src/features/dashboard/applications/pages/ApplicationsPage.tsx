@@ -1,11 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { Briefcase, ListFilter, Plus } from "lucide-react";
+import { ListFilter, Plus } from "lucide-react";
 import { useState } from "react";
 import { usePaginationMetadata } from "../../../../shared/hooks/usePaginationMetadata";
 import { Button } from "../../../../shared/ui/Button";
 import { Pagination } from "../../../../shared/ui/Pagination";
 import { SearchInput } from "../../../../shared/ui/SearchInput";
-import { DashboardHeader } from "../../layout/dashboard_header/DashboardHeader";
 import jobApplicationService from "../api/jobApplicationService";
 import { ApplicationCard } from "../components/ApplicationCard";
 import { CreateModal } from "../components/crud_modals/CreateModal";
@@ -50,9 +49,7 @@ export default function ApplicationsPage() {
     return (
         <section className="flex h-dvh flex-col bg-zinc-50 p-6 pb-28 md:pb-6 dark:bg-dark-background">
 
-            <DashboardHeader Icon={Briefcase} title={"Your Applications"} />
-
-            <div className="mt-6 flex min-h-0 w-full max-w-7xl flex-1 flex-col">
+            <div className="flex min-h-0 w-full max-w-7xl flex-1 flex-col">
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
 
                     <Button

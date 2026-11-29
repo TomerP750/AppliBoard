@@ -1,5 +1,3 @@
-import { SettingsIcon } from "lucide-react";
-import { DashboardHeader } from "../../layout/dashboard_header/DashboardHeader";
 import { NavLink, Outlet } from "react-router-dom";
 
 
@@ -21,9 +19,7 @@ export default function SettingsPage() {
     return (
 
         <section className="min-h-screen bg-zinc-50 p-6 pb-24 md:pb-6 dark:bg-dark-background">
-            <DashboardHeader Icon={SettingsIcon} title={"Settings"} />
-
-            <div className="mt-8 flex max-w-4xl flex-col gap-6">
+            <div className="flex max-w-4xl flex-col gap-6">
 
                 <nav
                     aria-label="Settings sections"

@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
-import { ArrowLeft, Notebook } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
-import { DashboardHeader } from "../../dashboard/layout/dashboard_header/DashboardHeader";
 
 type CvWorkspaceProps = {
     title: string;
@@ -12,8 +11,7 @@ type CvWorkspaceProps = {
 export function CvWorkspace({ title, description, children }: CvWorkspaceProps) {
     return (
         <section className="min-h-screen bg-zinc-50 p-4 pb-28 dark:bg-dark-background sm:p-6 md:pb-8 lg:p-8">
-            <DashboardHeader Icon={Notebook} title="CV Helper" />
-            <div className="mx-auto mt-6 max-w-6xl space-y-6 sm:mt-8">
+            <div className="mx-auto max-w-6xl space-y-6">
                 <div>
                     <Link to="/dashboard/cv-helper" className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-zinc-600 hover:text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500 dark:text-zinc-400 dark:hover:text-indigo-300">
                         <ArrowLeft aria-hidden="true" className="size-4" /> All CV tools
