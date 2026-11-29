@@ -1,78 +1,47 @@
-import type { LucideIcon } from "lucide-react";
-import { Button } from "../../../../shared/ui/Button";
+import { ArrowRightIcon, type LucideIcon } from "lucide-react";
+import { Link } from "react-router-dom";
 
-// all referenced to tailwind 400 colors
-type ColorType = "indigo" | "sky" | "emerald"
+type ActionColor = "indigo" | "sky" | "emerald";
 
 type ActionButtonProps = {
     title: string;
     description: string;
     Icon: LucideIcon;
-    onClick: () => void;
-    color: ColorType;
+    to: string;
+    color: ActionColor;
 };
 
-export function ActionButton({ title, Icon, onClick, color, description }: ActionButtonProps) {
+// Light-mode icons use the -600 shade so they keep 3:1 contrast on white.
+const iconTileClassNames: Record<ActionColor, string> = {
+    indigo: "bg-brand-primary/10 text-brand-primary-strong dark:bg-brand-primary/15 dark:text-indigo-300",
+    sky: "bg-sky-500/10 text-sky-600 dark:bg-sky-400/10 dark:text-sky-300",
+    emerald: "bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/10 dark:text-emerald-300",
+};
 
-    const accentClasses = {
-        indigo: {
-            icon: "bg-indigo-400/10 text-indigo-400 ring-indigo-400/20",
-            watermark: "text-indigo-400/10",
-            glow: "bg-indigo-400/25",
-            button: "!bg-indigo-400 hover:!bg-indigo-500 focus:!ring-indigo-400/40",
-        },
-        sky: {
-            icon: "bg-sky-400/10 text-sky-400 ring-sky-400/20",
-            watermark: "text-sky-400/10",
-            glow: "bg-sky-400/25",
-            button: "!bg-sky-400 hover:!bg-sky-500 focus:!ring-sky-400/40",
-        },
-        emerald: {
-            icon: "bg-emerald-400/10 text-emerald-400 ring-emerald-400/20",
-            watermark: "text-emerald-400/10",
-            glow: "bg-emerald-400/25",
-            button: "!bg-emerald-400 hover:!bg-emerald-500 focus:!ring-emerald-400/40",
-        },
-    }[color];
-
+export function ActionButton({ title, description, Icon, to, color }: ActionButtonProps) {
     return (
-        <article
-            className="relative flex aspect-square h-50 w-full flex-col justify-between 
-            overflow-hidden rounded-xl border border-black/10 
-            bg-white p-5 shadow-sm transition 
-            hover:scale-105 
-            dark:border-white/10 dark:bg-dark-surface"
+        <Link
+            to={to}
+            className="group flex items-center gap-4 rounded-xl border border-zinc-200 bg-white p-4 transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40 dark:border-white/10 dark:bg-dark-surface dark:hover:border-white/20 dark:hover:bg-white/5"
         >
-            <div className={`absolute -right-10 -bottom-10 h-28 w-28 rounded-full blur-3xl ${accentClasses.glow}`} />
-            <Icon
-                strokeWidth={1}
-                className={`pointer-events-none absolute -bottom-5 -right-4 h-32 w-32 ${accentClasses.watermark}`}
+            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${iconTileClassNames[color]}`}>
+                <Icon size={20} aria-hidden="true" />
+            </span>
+
+            <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+                    {title}
+                </span>
+                <span className="mt-0.5 block text-sm text-zinc-500 dark:text-zinc-400">
+                    {description}
+                </span>
+            </span>
+
+            <ArrowRightIcon
+                size={18}
                 aria-hidden="true"
+                className="shrink-0 text-zinc-400 transition-transform group-hover:translate-x-0.5 group-hover:text-zinc-700 dark:text-zinc-500 dark:group-hover:text-zinc-200"
             />
-
-            <div className="relative flex items-start gap-4">
-                <div className={`rounded-xl p-3 ring-1 ${accentClasses.icon}`}>
-                    <Icon className="h-7 w-7" />
-                </div>
-
-                <div className="flex flex-col gap-2">
-                    <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                        {title}
-                    </span>
-
-                    <span className="text-xs leading-5 text-gray-600 dark:text-gray-400">
-                        {description}
-                    </span>
-                </div>
-            </div>
-
-            <Button
-                onClick={onClick}
-                className={`relative w-fit ${accentClasses.button}`}
-            >
-                Go to {title}
-            </Button>
-
-        </article>
+        </Link>
     );
 }

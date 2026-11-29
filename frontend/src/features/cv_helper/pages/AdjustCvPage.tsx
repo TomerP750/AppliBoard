@@ -1,7 +1,7 @@
 import { CvWorkspace } from "../components/CvWorkspace";
 import { CvUploadCard } from "../components/CvUploadCard";
 import { JobDescriptionCard } from "../components/JobDescriptionCard";
-import { CvAdjustmentOptions } from "../components/CvAdjustmentOptions";
+import { CvLayoutPicker } from "../components/CvLayoutPicker";
 
 export default function AdjustCvPage() {
     return (
@@ -12,7 +12,9 @@ export default function AdjustCvPage() {
                     <JobDescriptionCard />
                 </div>
                 <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/60 sm:p-6">
-                    <CvAdjustmentOptions />
+                    <div className="max-w-2xl">
+                        <CvLayoutPicker />
+                    </div>
                 </div>
             </div>
         </CvWorkspace>

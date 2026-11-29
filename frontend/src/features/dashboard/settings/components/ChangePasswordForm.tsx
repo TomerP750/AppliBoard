@@ -43,7 +43,6 @@ export function ChangePasswordForm() {
                 <Input
                     label="Current Password"
                     type="password"
-                    className="bg-neutral-100! dark:bg-zinc-800!"
                     placeholder="Enter your current password"
                     autoComplete="current-password"
                     error={errors.currentPassword?.message?.toString()}
@@ -54,7 +53,6 @@ export function ChangePasswordForm() {
                 <Input
                     label="New Password"
                     type="password"
-                    className="bg-neutral-100! dark:bg-zinc-800!"
                     placeholder="Enter your new password"
                     autoComplete="new-password"
                     error={errors.newPassword?.message?.toString()}
@@ -69,7 +67,6 @@ export function ChangePasswordForm() {
                 <Input
                     label="Confirm New Password"
                     type="password"
-                    className="bg-neutral-100! dark:bg-zinc-800!"
                     placeholder="Confirm your new password"
                     autoComplete="new-password"
                     error={errors.confirmNewPassword?.message?.toString()}

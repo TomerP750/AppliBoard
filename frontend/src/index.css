@@ -14,16 +14,43 @@
   --color-dark-surface: #0d111d;
 }
 
+/* Form field colors that switch with the theme, so one class (bg-field, border-field,
+   text-field-foreground) fits both modes. Values live in :root and .dark below. */
+@theme inline {
+  --color-field: var(--field-background);
+  --color-field-border: var(--field-border);
+  --color-field-foreground: var(--field-foreground);
+}
+
 /* Chart colors that change with the theme (SVG attributes can't use dark: classes).
    color-scheme makes native UI (scrollbars, form controls) follow the app theme. */
 :root {
   color-scheme: light;
   --chart-grid: #e4e4e7; /* zinc-200 */
+
+  --field-background: #ffffff;
+  --field-border: #d4d4d8; /* zinc-300 */
+  --field-foreground: #18181b; /* zinc-900 */
 }
 
 .dark {
   color-scheme: dark;
   --chart-grid: #3f3f46; /* zinc-700 */
+
+  /* A step lighter than dark-surface, so fields stand out on cards without looking grey. */
+  --field-background: #141a29;
+  --field-border: #2a3142;
+  --field-foreground: #f4f4f5; /* zinc-100 */
+}
+
+/* Browser autofill paints its own light-blue/grey background; keep the field colors instead. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill {
+  -webkit-text-fill-color: var(--field-foreground);
+  -webkit-box-shadow: 0 0 0 1000px var(--field-background) inset;
+  caret-color: var(--field-foreground);
 }
 
 body {

@@ -68,7 +68,6 @@ export function PersonalDetailsForm() {
                     <Input
                         label="Avatar URL"
                         type="text"
-                        className="bg-neutral-100! dark:bg-zinc-800!"
                         placeholder="Enter your avatar URL"
                         autoComplete="avatar-url"
                         error={errors.avatarUrl?.message?.toString()}
@@ -80,7 +79,6 @@ export function PersonalDetailsForm() {
                     <Input
                         label="First Name"
                         type="text"
-                        className="bg-neutral-100! dark:bg-zinc-800!"
                         placeholder="Enter your first name"
                         autoComplete="given-name"
                         error={errors.firstName?.message?.toString()}
@@ -98,7 +96,6 @@ export function PersonalDetailsForm() {
                     <Input
                         label="Last Name"
                         type="text"
-                        className="bg-neutral-100! dark:bg-zinc-800!"
                         placeholder="Enter your last name"
                         autoComplete="family-name"
                         error={errors.lastName?.message?.toString()}
@@ -118,7 +115,6 @@ export function PersonalDetailsForm() {
                 <Input
                     label="Email"
                     type="email"
-                    className="bg-neutral-100! dark:bg-zinc-800!"
                     placeholder="name@example.com"
                     autoComplete="email"
                     error={errors.email?.message?.toString()}

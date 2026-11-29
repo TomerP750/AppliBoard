@@ -35,7 +35,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
             <textarea
                 id={textareaId}
                 aria-describedby={describedBy}
-                className={`resize-none w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 transition-colors focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/40 dark:border-zinc-800 dark:bg-stone-800 dark:text-zinc-100 ${className}`}
+                className={`resize-none w-full rounded-lg border border-field-border bg-field px-3 py-2 text-sm text-field-foreground placeholder:text-zinc-400 transition-colors focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/40 dark:placeholder:text-zinc-500 ${className}`}
                 disabled={disabled}
                 ref={ref}
                 aria-invalid={error ? "true" : "false"}

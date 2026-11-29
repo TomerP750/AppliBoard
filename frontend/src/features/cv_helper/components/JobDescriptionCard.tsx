@@ -17,7 +17,7 @@ export function JobDescriptionCard() {
                 rows={7}
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
-                className="min-h-64 border-zinc-400 bg-transparent leading-6 dark:border-zinc-500 dark:bg-zinc-950/40"
+                className="min-h-64 leading-6"
             />
             <div className="mt-3 flex min-h-8 items-center justify-between gap-3">
                 <p className="text-xs text-zinc-500 dark:text-zinc-400">{description.length.toLocaleString()} characters</p>
