@@ -12,8 +12,11 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "job_applications",
-        indexes = @Index(name = "idx_jobapp_status_updated",
-                columnList = "status, updatedAt"))
+        indexes = {
+                @Index(name = "idx_jobapp_status_updated", columnList = "status, updatedAt"),
+                // One user's applications in a date range: the analytics activity chart and the weekly/monthly counts.
+                @Index(name = "idx_jobapp_user_applied", columnList = "user_id, appliedAt")
+        })
 @Getter
 @Setter
 @NoArgsConstructor

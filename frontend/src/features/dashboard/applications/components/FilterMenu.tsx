@@ -1,6 +1,7 @@
 import { useEffect, useId } from "react";
 import { ClockAlertIcon, SlidersHorizontal, StarIcon, type LucideIcon } from "lucide-react";
 import { Button } from "../../../../shared/ui/Button";
+import { SegmentedControl, type SegmentedOption } from "../../../../shared/ui/SegmentedControl";
 import { Switch } from "../../../../shared/ui/Switch";
 import { toTitleCase } from "../../../../shared/util/toTitleCase";
 import type { ApplicationsSort } from "../api/jobApplicationService";
@@ -17,7 +18,7 @@ const statusDotClassNames: Record<Status, string> = {
     [Status.REJECTED]: "bg-rose-500",
 };
 
-const sortOptions: { value: ApplicationsSort; label: string }[] = [
+const sortOptions: SegmentedOption<ApplicationsSort>[] = [
     { value: "newest", label: "Newest" },
     { value: "oldest", label: "Oldest" },
     { value: "least-recently-updated", label: "Idle longest" },
@@ -69,36 +70,6 @@ function ToggleFilterRow({ Icon, tone, title, description, checked, onCheckedCha
                 <span className="block text-xs text-zinc-500 dark:text-zinc-400">{description}</span>
             </span>
             <Switch checked={checked} onCheckedChange={onCheckedChange} aria-labelledby={titleId} />
-        </div>
-    );
-}
-
-type SortControlProps = {
-    selectedSort: ApplicationsSort;
-    onSortChange: (sort: ApplicationsSort) => void;
-};
-
-function SortControl({ selectedSort, onSortChange }: SortControlProps) {
-    return (
-        <div role="radiogroup" aria-label="Sort by" className="flex gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-white/5">
-            {sortOptions.map(({ value, label }) => {
-                const isSelected = value === selectedSort;
-
-                return (
-                    <button
-                        key={value}
-                        type="button"
-                        role="radio"
-                        aria-checked={isSelected}
-                        onClick={() => onSortChange(value)}
-                        className={`flex-1 cursor-pointer rounded-md px-2 py-1.5 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40 ${isSelected
-                            ? "bg-white text-zinc-900 shadow-xs dark:bg-dark-surface dark:text-white"
-                            : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"}`}
-                    >
-                        {label}
-                    </button>
-                );
-            })}
         </div>
     );
 }
@@ -247,7 +218,7 @@ export function FilterMenu({
 
                 <div>
                     <p className={sectionLabelClassName}>Sort by</p>
-                    <SortControl selectedSort={selectedSort} onSortChange={onSortChange} />
+                    <SegmentedControl options={sortOptions} value={selectedSort} onChange={onSortChange} ariaLabel="Sort by" />
                 </div>
             </div>
 

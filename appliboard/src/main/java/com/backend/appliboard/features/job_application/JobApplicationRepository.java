@@ -87,6 +87,26 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
             @Param("pendingStatus") Status pendingStatus
     );
 
+    /** Only the two fields the activity chart needs; no entity loading. */
+    @Query("""
+            SELECT j.appliedAt AS appliedAt, j.status AS status
+            FROM JobApplication j
+            WHERE j.user.id = :userId
+            AND j.appliedAt >= :from
+            AND j.appliedAt < :until
+            """)
+    List<AppliedStatus> findAppliedStatusesBetween(
+            @Param("userId") UUID userId,
+            @Param("from") Instant from,
+            @Param("until") Instant until
+    );
+
+    interface AppliedStatus {
+        Instant getAppliedAt();
+
+        Status getStatus();
+    }
+
     interface StatusCount {
         Status getStatus();
 
