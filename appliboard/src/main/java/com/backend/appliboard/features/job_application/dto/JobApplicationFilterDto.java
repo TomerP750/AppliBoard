@@ -9,6 +9,7 @@ public record JobApplicationFilterDto(
         String name,
         List<Status> statuses,
         List<Position> positions,
-        Boolean isFavorite
+        Boolean isFavorite,
+        Boolean isStale
 ) {
 }

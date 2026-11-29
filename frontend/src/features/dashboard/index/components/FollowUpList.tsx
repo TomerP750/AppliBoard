@@ -1,16 +1,21 @@
-import { ArrowRightIcon, CheckCircle2, ClockAlertIcon } from "lucide-react";
+import { ArrowRightIcon, CheckCircle2, ClockAlertIcon, RotateCcw } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Button } from "../../../../shared/ui/Button";
+import { useFollowUpApplications } from "../hooks/useFollowUpApplications";
 import type { FollowUpApplication } from "../models/FollowUpApplication";
 
-type FollowUpListProps = {
-    applications: FollowUpApplication[];
-};
-
 const APPLICATIONS_PATH = "/dashboard/applications";
+const SKELETON_ROW_COUNT = 3;
+/** Mirrors StaleApplicationPolicy.STALE_AFTER on the backend. */
+const STALE_AFTER_DAYS = 14;
 
 function FollowUpRow({ application }: { application: FollowUpApplication }) {
     const companyInitial = application.companyName.trim().charAt(0).toUpperCase() || "?";
-    const staleLabel = `${application.daysSinceUpdate} ${application.daysSinceUpdate === 1 ? "day" : "days"} without an update`;
+    const { daysSinceUpdate } = application;
+    // Without a date we still know it's stale, so show the minimum instead of a number we don't have.
+    const staleLabel = daysSinceUpdate === null
+        ? `${STALE_AFTER_DAYS}+ days without an update`
+        : `${daysSinceUpdate} ${daysSinceUpdate === 1 ? "day" : "days"} without an update`;
 
     return (
         <li className="flex items-center gap-4 px-5 py-3.5">
@@ -38,9 +43,32 @@ function FollowUpRow({ application }: { application: FollowUpApplication }) {
     );
 }
 
-export function FollowUpList({ applications }: FollowUpListProps) {
+function FollowUpSkeleton() {
     return (
-        <section aria-labelledby="follow-up-heading" className="flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-white/10 dark:bg-dark-surface">
+        <ul aria-hidden="true" className="divide-y divide-zinc-100 dark:divide-white/5">
+            {Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
+                <li key={index} className="flex items-center gap-4 px-5 py-3.5">
+                    <span className="h-10 w-10 shrink-0 animate-pulse rounded-lg bg-zinc-100 dark:bg-white/10" />
+                    <span className="flex-1 space-y-2">
+                        <span className="block h-3 w-2/5 animate-pulse rounded bg-zinc-100 dark:bg-white/10" />
+                        <span className="block h-2.5 w-1/4 animate-pulse rounded bg-zinc-100 dark:bg-white/10" />
+                    </span>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+export function FollowUpList() {
+    const { data, isLoading, isError, refetch, isFetching } = useFollowUpApplications();
+    const applications = data?.applications ?? [];
+
+    return (
+        <section
+            aria-labelledby="follow-up-heading"
+            aria-busy={isLoading}
+            className="flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-white/10 dark:bg-dark-surface"
+        >
             <header className="flex items-center justify-between gap-3 border-b border-zinc-200 px-5 py-4 dark:border-white/10">
                 <div className="flex min-w-0 items-center gap-3">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:bg-amber-400/10 dark:text-amber-300">
@@ -64,11 +92,26 @@ export function FollowUpList({ applications }: FollowUpListProps) {
                 </Link>
             </header>
 
-            {applications.length === 0 ? (
+            {isLoading ? (
+                <FollowUpSkeleton />
+            ) : isError ? (
+                <div role="alert" className="flex flex-col items-center gap-3 px-6 py-10 text-center">
+                    <p className="text-sm text-zinc-600 dark:text-zinc-400">Couldn't load the applications that need a follow-up.</p>
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        loading={isFetching}
+                        leftIcon={<RotateCcw size={14} aria-hidden="true" />}
+                        onClick={() => refetch()}
+                    >
+                        Try again
+                    </Button>
+                </div>
+            ) : applications.length === 0 ? (
                 <div className="flex flex-col items-center px-6 py-12 text-center">
                     <CheckCircle2 size={28} aria-hidden="true" className="text-emerald-600 dark:text-emerald-300" />
                     <p className="mt-3 text-sm font-semibold text-zinc-900 dark:text-zinc-50">You're all caught up</p>
-                    <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Every application was updated recently.</p>
+                    <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Every application was updated in the last {STALE_AFTER_DAYS} days.</p>
                 </div>
             ) : (
                 <ul className="divide-y divide-zinc-100 dark:divide-white/5">

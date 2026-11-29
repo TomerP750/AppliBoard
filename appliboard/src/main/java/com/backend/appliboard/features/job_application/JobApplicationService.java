@@ -20,6 +20,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Service
@@ -180,7 +181,8 @@ public class JobApplicationService implements IJobApplicationService {
                 .and(JobApplicationSpecifications.nameContains(filters.name()))
                 .and(JobApplicationSpecifications.hasStatuses(filters.statuses()))
                 .and(JobApplicationSpecifications.hasPositions(filters.positions()))
-                .and(JobApplicationSpecifications.hasFavorite(filters.isFavorite()));
+                .and(JobApplicationSpecifications.hasFavorite(filters.isFavorite()))
+                .and(JobApplicationSpecifications.hasStale(filters.isStale(), Instant.now()));
     }
 
 }

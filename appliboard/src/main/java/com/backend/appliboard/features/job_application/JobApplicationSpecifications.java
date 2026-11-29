@@ -2,6 +2,7 @@ package com.backend.appliboard.features.job_application;
 
 import org.springframework.data.jpa.domain.Specification;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -68,6 +69,20 @@ public final class JobApplicationSpecifications {
             }
 
             return criteriaBuilder.equal(root.get("isFavorite"), isFavorite);
+        };
+    }
+
+    /** {@code true}: only stale applications, {@code false}: only fresh ones, {@code null}: no filter. */
+    public static Specification<JobApplication> hasStale(Boolean isStale, Instant now) {
+        return (root, query, criteriaBuilder) -> {
+            if (isStale == null) {
+                return criteriaBuilder.conjunction();
+            }
+
+            Instant cutoff = StaleApplicationPolicy.staleCutoff(now);
+            return isStale
+                    ? criteriaBuilder.lessThan(root.<Instant>get("updatedAt"), cutoff)
+                    : criteriaBuilder.greaterThanOrEqualTo(root.<Instant>get("updatedAt"), cutoff);
         };
     }
 }

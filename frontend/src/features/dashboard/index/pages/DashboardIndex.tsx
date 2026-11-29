@@ -4,16 +4,18 @@ import { ActivitySection } from "../components/ActivitySection";
 import { DashboardGreeting } from "../components/DashboardGreeting";
 import { FollowUpList } from "../components/FollowUpList";
 import { StatTile } from "../components/StatTile";
-import { previewDashboardStats, previewFollowUpApplications, previewWeeklySentByDay } from "../utils/dashboardPreviewData";
+import { useFollowUpApplications } from "../hooks/useFollowUpApplications";
+import { previewDashboardStats, previewWeeklySentByDay } from "../utils/dashboardPreviewData";
 
 
 export default function DashboardIndex() {
 
     const { user } = useAuth();
+    // Shares its cache with FollowUpList, so this doesn't send a second request.
+    const { data: followUps } = useFollowUpApplications();
 
-    // Sample values until the dashboard is wired to the API.
+    // Sample values until the stats and week chart are wired to the analytics API.
     const stats = previewDashboardStats;
-    const followUpApplications = previewFollowUpApplications;
 
     return (
         <section className="min-h-screen bg-zinc-50 p-6 pb-24 md:pb-6 dark:bg-dark-background">
@@ -22,7 +24,7 @@ export default function DashboardIndex() {
                 <DashboardGreeting
                     firstName={user?.firstName}
                     sentThisWeekCount={stats.sentThisWeek}
-                    followUpCount={followUpApplications.length}
+                    followUpCount={followUps?.totalCount}
                     sentByDay={previewWeeklySentByDay}
                 />
 
@@ -43,7 +45,7 @@ export default function DashboardIndex() {
 
                 <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
                     <div className="lg:col-span-2">
-                        <FollowUpList applications={followUpApplications} />
+                        <FollowUpList />
                     </div>
                     <ActivitySection />
                 </div>

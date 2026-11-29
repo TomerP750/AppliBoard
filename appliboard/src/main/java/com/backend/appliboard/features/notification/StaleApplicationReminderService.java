@@ -1,6 +1,7 @@
 package com.backend.appliboard.features.notification;
 
 import com.backend.appliboard.features.job_application.JobApplicationRepository;
+import com.backend.appliboard.features.job_application.StaleApplicationPolicy;
 import com.backend.appliboard.features.job_application.Status;
 import com.backend.appliboard.features.job_application.dto.StaleApplication;
 import com.backend.appliboard.features.notification.email.StaleApplicationEmailService;
@@ -9,12 +10,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
 /**
- * Daily job that reminds users about job applications they haven't updated for {@link #STALE_AFTER}:
+ * Daily job that reminds users about job applications they haven't updated for
+ * {@link StaleApplicationPolicy#STALE_AFTER}:
  * a mock reminder email plus an in-app {@link Notification}.
  * <p>
  * Duplicates are prevented by the query: an application is skipped once a notification
@@ -26,9 +27,6 @@ import java.util.List;
 @Slf4j
 @RequiredArgsConstructor
 public class StaleApplicationReminderService {
-
-    /** How long an application can go without updates before it counts as stale. */
-    private static final Duration STALE_AFTER = Duration.ofDays(14);
 
     /** Statuses that still need follow-up; finished applications (rejected/accepted) are ignored. */
     private static final List<Status> ACTIVE_STATUSES =
@@ -44,7 +42,7 @@ public class StaleApplicationReminderService {
      */
     @Scheduled(cron = "0 0 9 * * *")
     public void sendStaleApplicationReminders() {
-        Instant cutoff = Instant.now().minus(STALE_AFTER);
+        Instant cutoff = StaleApplicationPolicy.staleCutoff(Instant.now());
         List<StaleApplication> staleApplications =
                 jobApplicationRepository.findStaleWithoutNotification(cutoff, ACTIVE_STATUSES);
 

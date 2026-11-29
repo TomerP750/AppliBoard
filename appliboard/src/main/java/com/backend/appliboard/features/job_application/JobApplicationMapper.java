@@ -4,7 +4,6 @@ import com.backend.appliboard.features.job_application.dto.JobApplicationDto;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 
 @Component
 public class JobApplicationMapper {
@@ -19,13 +18,8 @@ public class JobApplicationMapper {
                 entity.getIsFavorite(),
                 entity.getNote(),
                 entity.getAppliedAt(),
-                isStale(entity)
-
+                entity.getUpdatedAt(),
+                StaleApplicationPolicy.isStale(entity.getUpdatedAt(), Instant.now())
         );
-    }
-
-    private static boolean isStale(JobApplication jobApplication) {
-        return jobApplication.getUpdatedAt()
-                .isBefore(Instant.now().minus(14, ChronoUnit.DAYS));
     }
 }

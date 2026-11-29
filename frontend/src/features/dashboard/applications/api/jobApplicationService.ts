@@ -12,7 +12,9 @@ export type AllJobApplicationsParams = {
     statuses?: Status[];
     positions?: Position[];
     favorites?: boolean;
-    sort?: "newest" | "oldest";
+    /** true: only applications not updated for 14 days (the backend owns the rule). */
+    stale?: boolean;
+    sort?: "newest" | "oldest" | "least-recently-updated";
     page?: number;
     size?: number;
 };

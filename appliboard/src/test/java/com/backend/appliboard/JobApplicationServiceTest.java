@@ -127,7 +127,8 @@ public class JobApplicationServiceTest {
                 "appli",
                 List.of(Status.PENDING),
                 List.of(Position.BACKEND),
-                false
+                false,
+                true
         );
         when(jobApplicationRepository.findAll(
                 ArgumentMatchers.<Specification<JobApplication>>any(),
@@ -311,7 +312,7 @@ public class JobApplicationServiceTest {
     }
 
     private static JobApplicationFilterDto emptyFilters() {
-        return new JobApplicationFilterDto(null, null, null, null);
+        return new JobApplicationFilterDto(null, null, null, null, null);
     }
 
     private static CreateJobApplicationDto createDto() {

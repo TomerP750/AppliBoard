@@ -15,6 +15,7 @@ public record JobApplicationDto(
         Boolean isFavorite,
         String note,
         Instant appliedAt,
+        Instant updatedAt,
         Boolean isStale
 ) {
 }

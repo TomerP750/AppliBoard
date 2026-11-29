@@ -4,7 +4,8 @@ import type { DayOfWeek } from "../../analytics/models/AnalyticsDto";
 type DashboardGreetingProps = {
     firstName?: string;
     sentThisWeekCount: number;
-    followUpCount: number;
+    /** Undefined while loading or after an error; the pill is hidden instead of showing a wrong 0. */
+    followUpCount?: number;
     sentByDay: Record<DayOfWeek, number>;
 };
 
@@ -89,12 +90,14 @@ export function DashboardGreeting({ firstName, sentThisWeekCount, followUpCount,
                         <SendIcon size={14} aria-hidden="true" />
                         {pluralize(sentThisWeekCount, "application", "applications")} sent this week
                     </span>
-                    <span className={`${summaryPillClassName} ${followUpCount > 0 ? "bg-amber-300/20 text-amber-50 ring-amber-200/40" : "bg-white/15 ring-white/20"}`}>
-                        <ClockAlertIcon size={14} aria-hidden="true" />
-                        {followUpCount > 0
-                            ? `${pluralize(followUpCount, "needs", "need")} a follow-up`
-                            : "Nothing needs a follow-up"}
-                    </span>
+                    {followUpCount !== undefined && (
+                        <span className={`${summaryPillClassName} ${followUpCount > 0 ? "bg-amber-300/20 text-amber-50 ring-amber-200/40" : "bg-white/15 ring-white/20"}`}>
+                            <ClockAlertIcon size={14} aria-hidden="true" />
+                            {followUpCount > 0
+                                ? `${pluralize(followUpCount, "needs", "need")} a follow-up`
+                                : "Nothing needs a follow-up"}
+                        </span>
+                    )}
                 </div>
             </div>
 

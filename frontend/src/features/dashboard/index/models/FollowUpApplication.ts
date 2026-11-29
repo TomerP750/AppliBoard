@@ -3,5 +3,6 @@ export interface FollowUpApplication {
     id: string;
     companyName: string;
     position: string;
-    daysSinceUpdate: number;
+    /** Null when the last update time is unknown. */
+    daysSinceUpdate: number | null;
 }

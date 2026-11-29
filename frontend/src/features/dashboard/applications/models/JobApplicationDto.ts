@@ -10,6 +10,8 @@ export interface JobApplicationDto {
     position: Position;
     isFavorite: boolean;
     appliedAt: string;
+    /** ISO timestamp of the last change. */
+    updatedAt: string;
     note: string;
     isStale: boolean;
 }

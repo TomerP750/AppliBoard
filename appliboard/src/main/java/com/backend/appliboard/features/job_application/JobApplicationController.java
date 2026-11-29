@@ -27,12 +27,19 @@ public class JobApplicationController {
     private final JobApplicationService jobApplicationService;
 
 
+    /** "newest"/"oldest" sort by applied date; "least-recently-updated" puts the longest-untouched first. */
     private Pageable createApplicationsPageable(int page, int size, String sort) {
-        Sort.Direction direction = "oldest".equalsIgnoreCase(sort)
-                ? Sort.Direction.ASC
-                : Sort.Direction.DESC;
+        return PageRequest.of(Math.max(page, 0), Math.max(size, 1), toSort(sort));
+    }
 
-        return PageRequest.of(Math.max(page, 0), Math.max(size, 1), Sort.by(direction, "appliedAt"));
+    private static Sort toSort(String sort) {
+        if ("least-recently-updated".equalsIgnoreCase(sort)) {
+            return Sort.by(Sort.Direction.ASC, "updatedAt");
+        }
+        if ("oldest".equalsIgnoreCase(sort)) {
+            return Sort.by(Sort.Direction.ASC, "appliedAt");
+        }
+        return Sort.by(Sort.Direction.DESC, "appliedAt");
     }
 
     @GetMapping("/all")
@@ -41,12 +48,13 @@ public class JobApplicationController {
                                                       @RequestParam(name = "statuses", required = false) List<Status> statuses,
                                                       @RequestParam(name = "positions", required = false) List<Position> positions,
                                                       @RequestParam(name = "favorites", required = false) Boolean favorites,
+                                                      @RequestParam(name = "stale", required = false) Boolean stale,
                                                       @RequestParam(name = "sort", defaultValue = "newest") String sort,
                                                       @RequestParam(name = "page", defaultValue = "0") int page,
                                                       @RequestParam(name = "size", defaultValue = "10") int size) {
 
         Pageable pageable = createApplicationsPageable(page, size, sort);
-        JobApplicationFilterDto filters = new JobApplicationFilterDto(name, statuses, positions, favorites);
+        JobApplicationFilterDto filters = new JobApplicationFilterDto(name, statuses, positions, favorites, stale);
         UUID userId = user.getUserId();
         return jobApplicationService.allJobApplications(userId, filters, pageable);
     }
