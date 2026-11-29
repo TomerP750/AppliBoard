@@ -13,6 +13,7 @@ import { toast } from "react-toastify";
 import type { AxiosError } from "axios";
 import type { ApiErrorResponse } from "../../../../../shared/models/ApiErrorResponse";
 import { TextArea } from "../../../../../shared/ui/TextArea";
+import { activityQueryKeys } from "../../../index/hooks/useRecentActivities";
 
 
 interface CreateModalProps {
@@ -32,6 +33,8 @@ export function CreateModal({ isOpen, onClose }: CreateModalProps) {
             queryClient.invalidateQueries({
                 queryKey: ["applications"],
             });
+            // The backend logs an activity for every create, update and delete.
+            queryClient.invalidateQueries({ queryKey: activityQueryKeys.all });
 
             onClose();
             toast.success("Application created successfully.");

@@ -1,5 +1,5 @@
 import { Plus, Edit, Trash } from "lucide-react";
-import { ActivityType } from "../models/ActivityDto";
+import { ActivityType } from "../models/ActivityType";
 
 export const getIconFromActivityType = (type: ActivityType): React.ReactNode => {
     switch (type) {

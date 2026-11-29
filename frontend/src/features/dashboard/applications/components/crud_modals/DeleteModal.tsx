@@ -6,6 +6,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import type { ApiErrorResponse } from "../../../../../shared/models/ApiErrorResponse";
 import type { AxiosError } from "axios";
+import { activityQueryKeys } from "../../../index/hooks/useRecentActivities";
 
 interface DeleteModalProps {
     applicationId: string;
@@ -23,6 +24,7 @@ export function DeleteModal({ applicationId, isOpen, onClose }: DeleteModalProps
             queryClient.invalidateQueries({
                 queryKey: ["applications"],
             });
+            queryClient.invalidateQueries({ queryKey: activityQueryKeys.all });
 
             onClose();
             toast.success("Application deleted successfully.");

@@ -1,5 +1,6 @@
 import { timeAgo } from "../../../../shared/util/timeAgo";
-import { ActivityType, type ActivityDto } from "../models/ActivityDto";
+import type { ActivityDto } from "../models/ActivityDto";
+import { ActivityType } from "../models/ActivityType";
 import { getIconFromActivityType } from "../utils/getIconFromActivityType";
 
 interface ActivityRowProps {

@@ -15,6 +15,7 @@ import { toast } from "react-toastify";
 import type { AxiosError } from "axios";
 import type { ApiErrorResponse } from "../../../../../shared/models/ApiErrorResponse";
 import { TextArea } from "../../../../../shared/ui/TextArea";
+import { activityQueryKeys } from "../../../index/hooks/useRecentActivities";
 
 interface UpdateModalProps {
     application: JobApplicationDto;
@@ -63,6 +64,7 @@ export function UpdateModal({ application, isOpen, onClose }: UpdateModalProps) 
         mutationFn: (dto: UpdateJobApplicationDto) => jobApplicationService.updateJobApplication(application.id, dto),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["applications"] });
+            queryClient.invalidateQueries({ queryKey: activityQueryKeys.all });
             onClose();
             toast.success("Application updated successfully.");
         },

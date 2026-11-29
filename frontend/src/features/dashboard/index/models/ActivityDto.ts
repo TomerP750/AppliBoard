@@ -1,12 +1,9 @@
-export enum ActivityType {
-    CREATED = "CREATED",
-    UPDATED = "UPDATED",
-    DELETED = "DELETED",
-}
+import type { ActivityType } from "./ActivityType";
 
 export interface ActivityDto {
     id: string;
     message: string;
     activityType: ActivityType;
-    createdAt: Date;
+    /** ISO timestamp (Java Instant). */
+    createdAt: string;
 }
