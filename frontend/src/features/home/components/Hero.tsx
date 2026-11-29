@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import appliboardIcon from "../../../assets/appliboard-icon.svg";
 import rightSideImage from "../../../assets/HeroImage.jpg";
@@ -33,8 +34,8 @@ export function Hero() {
                 </div>
 
                 {/* HERO CONTENT */}
-                <div className="w-full flex flex-wrap items-center justify-between min-h-[calc(100vh-6rem)] md:min-h-[calc(100vh-7rem)] pl-6 md:pl-10">
-                    <section className="flex flex-col items-start justify-center min-h-[calc(100vh-6rem)] md:min-h-[calc(100vh-7rem)]">
+                <div className="flex w-full flex-col items-center justify-between gap-10 px-6 pb-10 md:min-h-[calc(100vh-7rem)] md:flex-row md:pl-10 md:pr-0 md:pb-0">
+                    <section className="flex min-h-[calc(100vh-6rem)] flex-col items-start justify-center md:min-h-0 md:flex-1">
 
                         <div className="max-w-3xl">
 
@@ -55,19 +56,35 @@ export function Hero() {
                             <div className="mt-7">
                                 <NavLink
                                     to="/auth/signup"
-                                    className="bg-indigo-500 hover:bg-indigo-400 text-white px-5 py-2.5 rounded-lg font-medium transition-colors text-sm md:text-base"
+                                    className="group inline-flex items-center gap-2 rounded-full bg-linear-to-r from-brand-primary-strong to-sky-600 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 ring-1 ring-inset ring-white/15 transition-all duration-200 hover:-translate-y-0.5 hover:from-indigo-500 hover:to-sky-500 hover:shadow-xl hover:shadow-sky-500/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-dark-background active:translate-y-0 md:text-base"
                                 >
                                     Get Started
+                                    <ArrowRight
+                                        size={18}
+                                        aria-hidden="true"
+                                        className="transition-transform duration-200 group-hover:translate-x-1"
+                                    />
                                 </NavLink>
                             </div>
 
                         </div>
 
                     </section>
-                    <img src={rightSideImage}
-                        alt="Hero Image"
-                        className="w-full md:w-4/10 h-4/5 object-cover rounded-lg shadow-2xl shadow-slate-500/50"
-                    />
+                    {/*
+                      * Product screenshot that runs off the right edge on desktop: pinned to its top-left corner
+                      * (object-left-top), so the sidebar and greeting stay visible and only the far right is cut.
+                      */}
+                    <div className="relative h-96 w-full shrink-0 md:h-[min(80vh,48rem)] md:w-5/12">
+                        {/* Brand-gradient glow behind the screenshot (indigo → sky → emerald, like the headline). */}
+                        <div
+                            aria-hidden="true"
+                            className="absolute -inset-6 rounded-[2rem] bg-linear-to-r from-indigo-500/50 via-sky-400/35 to-emerald-400/30 opacity-70 blur-3xl md:right-0"
+                        />
+                        <img src={rightSideImage}
+                            alt="Hero Image"
+                            className="relative h-full w-full rounded-2xl object-cover object-left-top shadow-2xl shadow-black/50 ring-1 ring-white/10 md:rounded-r-none"
+                        />
+                    </div>
 
                 </div>
 
