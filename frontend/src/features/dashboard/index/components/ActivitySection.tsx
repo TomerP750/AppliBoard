@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRightIcon, HistoryIcon } from "lucide-react";
-import { Button } from "../../../../shared/ui/Button";
 import activityService from "../api/activityService";
 import { ActivityRow } from "./ActivityRow";
 import type { ActivityDto } from "../models/ActivityDto";
+
+const MAX_ACTIVITY_COUNT = 10;
 
 export function ActivitySection() {
 
@@ -13,32 +13,27 @@ export function ActivitySection() {
         staleTime: 1000 * 60 * 1
     });
 
-    const activitiesList: ActivityDto[] = activities?.content.slice(0, 8) ?? [];
+    const activitiesList: ActivityDto[] = activities?.content.slice(0, MAX_ACTIVITY_COUNT) ?? [];
 
     return (
-        <section className="px-5 py-5 h-90 overflow-y-auto scrollbar-hide bg-white dark:bg-dark-surface rounded-xl border border-black/10 dark:border-white/10">
-            <div className="flex justify-between items-center border-b border-black/10 dark:border-white/10 pb-5">
-                <h2 className="inline-flex items-center gap-2 text-lg font-medium dark:text-white">
-                    <HistoryIcon className="w-5 h-5" />
-                    Recent Activity
+        <section aria-labelledby="recent-activity-heading" className="flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-white/10 dark:bg-dark-surface">
+            <header className="border-b border-zinc-200 px-5 py-4 dark:border-white/10">
+                <h2 id="recent-activity-heading" className="text-base font-semibold text-zinc-900 dark:text-white">
+                    Recent activity
                 </h2>
-                <Button
-                    rightIcon={<ArrowRightIcon className="w-4 h-4" />}
-                    variant="ghost"
-                    className="text-indigo-400! hover:underline hover:bg-transparent!">View All</Button>
-            </div>
+            </header>
+
             {activitiesList.length === 0 ? (
-                <div className="flex flex-col">
-                    <p className="text-sm text-gray-500 dark:text-gray-400">No Recent Activity</p>
-                </div>
+                <p className="px-5 py-8 text-center text-sm text-zinc-500 dark:text-zinc-400">No recent activity yet.</p>
             ) : (
-                <div className="flex flex-col gap-2">
-                    {activitiesList?.map((activity) => (
-                        <div key={activity.id} className="rounded-md px-2 py-1 odd:bg-zinc-50 dark:odd:bg-white/5">
+                // About 4 rows tall; the rest scroll inside the card so the page itself doesn't grow.
+                <ol className="max-h-60 divide-y divide-zinc-100 overflow-y-auto dark:divide-white/5">
+                    {activitiesList.map((activity) => (
+                        <li key={activity.id} className="px-5 py-3">
                             <ActivityRow activity={activity} />
-                        </div>
+                        </li>
                     ))}
-                </div>
+                </ol>
             )}
         </section>
     )
