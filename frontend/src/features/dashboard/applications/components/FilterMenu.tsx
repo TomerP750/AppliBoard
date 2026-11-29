@@ -1,43 +1,104 @@
-import { Check, ClockAlertIcon, RotateCcw, SlidersHorizontal, StarIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useId } from "react";
+import { ClockAlertIcon, SlidersHorizontal, StarIcon, type LucideIcon } from "lucide-react";
+import { Button } from "../../../../shared/ui/Button";
+import { Switch } from "../../../../shared/ui/Switch";
 import { toTitleCase } from "../../../../shared/util/toTitleCase";
+import type { ApplicationsSort } from "../api/jobApplicationService";
+import { useStatusCounts } from "../hooks/useStatusCounts";
 import { Position } from "../models/Position";
 import { Status } from "../models/Status";
-import { Switch } from "../../../../shared/ui/Switch";
-import { Button } from "../../../../shared/ui/Button";
 
-const filterChipClassName =
-    "rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:border-brand-primary/50 hover:bg-brand-primary/5 hover:text-brand-primary dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-200 dark:hover:border-brand-primary/60 dark:hover:bg-brand-primary/10";
-const activeFilterChipClassName =
-    "rounded-full border border-brand-primary bg-brand-primary/10 px-3 py-1.5 text-xs font-semibold text-brand-primary ring-1 ring-brand-primary/30 transition dark:border-brand-primary/70 dark:bg-brand-primary/15 dark:text-brand-primary";
+// Same hues as the status pills on the application cards.
+const statusDotClassNames: Record<Status, string> = {
+    [Status.PENDING]: "bg-amber-500",
+    [Status.IN_PROGRESS]: "bg-sky-500",
+    [Status.INTERVIEW_SCHEDULED]: "bg-indigo-500",
+    [Status.ACCEPTED]: "bg-emerald-500",
+    [Status.REJECTED]: "bg-rose-500",
+};
 
-const statusToneClassNames: Record<Status, string> = {
-    [Status.ACCEPTED]: "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900",
-    [Status.REJECTED]: "bg-rose-50 text-rose-700 ring-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:ring-rose-900",
-    [Status.IN_PROGRESS]: "bg-sky-50 text-sky-700 ring-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:ring-sky-900",
-    [Status.PENDING]: "bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-900",
-    [Status.INTERVIEW_SCHEDULED]: "bg-indigo-50 text-indigo-700 ring-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:ring-indigo-900",
+const sortOptions: { value: ApplicationsSort; label: string }[] = [
+    { value: "newest", label: "Newest" },
+    { value: "oldest", label: "Oldest" },
+    { value: "least-recently-updated", label: "Idle longest" },
+];
+
+const sectionLabelClassName = "mb-2 text-xs font-medium text-zinc-500 dark:text-zinc-400";
+
+function getChipClassName(isSelected: boolean) {
+    const base = "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40";
+
+    return isSelected
+        ? `${base} border-brand-primary bg-brand-primary/10 text-brand-primary-strong dark:bg-brand-primary/15 dark:text-indigo-300`
+        : `${base} border-zinc-200 text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-white/10 dark:text-zinc-300 dark:hover:border-white/20 dark:hover:bg-white/5`;
+}
+
+type ToggleTone = "favorite" | "followUp";
+
+const toggleToneClassNames: Record<ToggleTone, { iconTile: string; activeRow: string }> = {
+    favorite: {
+        iconTile: "bg-yellow-400/15 text-yellow-600 dark:text-yellow-300",
+        activeRow: "border-yellow-500/40 bg-yellow-50 dark:border-yellow-400/30 dark:bg-yellow-400/10",
+    },
+    followUp: {
+        iconTile: "bg-amber-500/10 text-amber-600 dark:bg-amber-400/10 dark:text-amber-300",
+        activeRow: "border-amber-500/40 bg-amber-50 dark:border-amber-400/30 dark:bg-amber-400/10",
+    },
 };
 
 type ToggleFilterRowProps = {
-    icon: ReactNode;
+    Icon: LucideIcon;
+    tone: ToggleTone;
     title: string;
     description: string;
     checked: boolean;
     onCheckedChange: (checked: boolean) => void;
 };
 
-function ToggleFilterRow({ icon, title, description, checked, onCheckedChange }: ToggleFilterRowProps) {
+function ToggleFilterRow({ Icon, tone, title, description, checked, onCheckedChange }: ToggleFilterRowProps) {
+    const titleId = useId();
+    const { iconTile, activeRow } = toggleToneClassNames[tone];
+
     return (
-        <div className="flex w-full items-center justify-between gap-3 bg-zinc-50 px-3 py-3 text-left dark:bg-zinc-900">
-            <div className="flex items-center gap-3">
-                {icon}
-                <span>
-                    <span className="block text-sm font-medium text-zinc-900 dark:text-zinc-100">{title}</span>
-                    <span className="block text-xs text-zinc-500 dark:text-zinc-400">{description}</span>
-                </span>
-            </div>
-            <Switch checked={checked} onCheckedChange={onCheckedChange} />
+        <div className={`flex items-center gap-3 rounded-lg border px-3 py-2.5 transition-colors ${checked ? activeRow : "border-zinc-200 dark:border-white/10"}`}>
+            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${iconTile}`}>
+                <Icon size={16} aria-hidden="true" className={tone === "favorite" && checked ? "fill-current" : ""} />
+            </span>
+            <span className="min-w-0 flex-1">
+                <span id={titleId} className="block text-sm font-medium text-zinc-900 dark:text-zinc-100">{title}</span>
+                <span className="block text-xs text-zinc-500 dark:text-zinc-400">{description}</span>
+            </span>
+            <Switch checked={checked} onCheckedChange={onCheckedChange} aria-labelledby={titleId} />
+        </div>
+    );
+}
+
+type SortControlProps = {
+    selectedSort: ApplicationsSort;
+    onSortChange: (sort: ApplicationsSort) => void;
+};
+
+function SortControl({ selectedSort, onSortChange }: SortControlProps) {
+    return (
+        <div role="radiogroup" aria-label="Sort by" className="flex gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-white/5">
+            {sortOptions.map(({ value, label }) => {
+                const isSelected = value === selectedSort;
+
+                return (
+                    <button
+                        key={value}
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        onClick={() => onSortChange(value)}
+                        className={`flex-1 cursor-pointer rounded-md px-2 py-1.5 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40 ${isSelected
+                            ? "bg-white text-zinc-900 shadow-xs dark:bg-dark-surface dark:text-white"
+                            : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"}`}
+                    >
+                        {label}
+                    </button>
+                );
+            })}
         </div>
     );
 }
@@ -47,75 +108,135 @@ interface FilterMenuProps {
     showStaleOnly: boolean;
     selectedStatuses: Status[];
     selectedPositions: Position[];
+    selectedSort: ApplicationsSort;
+    activeFilterCount: number;
+    /** Undefined while the filtered list is loading. */
+    resultCount?: number;
     onShowFavoritesOnlyChange: (checked: boolean) => void;
     onShowStaleOnlyChange: (checked: boolean) => void;
+    onToggleStatus: (status: Status) => void;
+    onTogglePosition: (position: Position) => void;
+    onSortChange: (sort: ApplicationsSort) => void;
     onResetFilters: () => void;
-    onApplyFilters: () => void;
-    onAddStatusFilter: (status: Status) => void;
-    onAddPositionFilter: (position: Position) => void;
     onClose: () => void;
 }
 
-export function FilterMenu({ showFavoritesOnly,
+export function FilterMenu({
+    showFavoritesOnly,
     showStaleOnly,
     selectedStatuses,
     selectedPositions,
+    selectedSort,
+    activeFilterCount,
+    resultCount,
     onShowFavoritesOnlyChange,
     onShowStaleOnlyChange,
-    onResetFilters, 
-    onApplyFilters,
-    onAddStatusFilter,
-    onAddPositionFilter,
+    onToggleStatus,
+    onTogglePosition,
+    onSortChange,
+    onResetFilters,
     onClose,
 }: FilterMenuProps) {
 
-    const handleResetFilters = () => {
-        onResetFilters();
-        onClose();
-    }
+    const { data: countByStatus } = useStatusCounts();
+
+    // Escape closes the menu, like other popovers.
+    useEffect(() => {
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") onClose();
+        };
+        document.addEventListener("keydown", handleKeyDown);
+        return () => document.removeEventListener("keydown", handleKeyDown);
+    }, [onClose]);
+
+    const resultLabel = resultCount === undefined
+        ? "Show results"
+        : `Show ${resultCount} ${resultCount === 1 ? "application" : "applications"}`;
 
     return (
-        <div className="w-100 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xl shadow-zinc-200/60 ring-1 ring-black/5 dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-zinc-800/30 dark:ring-white/10">
-
-            <header className="border-b border-zinc-100 bg-gradient-to-br from-zinc-50 to-white px-4 py-3 dark:border-zinc-800 dark:from-zinc-900 dark:to-zinc-900">
-                <p className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                    <SlidersHorizontal size={16} className="text-white" />
-                    Filter Applications
-                </p>
+        <div
+            role="dialog"
+            aria-label="Filter applications"
+            className="w-96 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl dark:border-white/10 dark:bg-dark-surface"
+        >
+            <header className="flex items-center justify-between gap-3 border-b border-zinc-200 px-4 py-3.5 dark:border-white/10">
+                <div className="flex items-center gap-2">
+                    <SlidersHorizontal size={17} aria-hidden="true" className="text-zinc-500 dark:text-zinc-400" />
+                    <h2 className="text-[15px] font-semibold text-zinc-900 dark:text-white">Filters</h2>
+                    {activeFilterCount > 0 && (
+                        <span className="rounded-full bg-brand-primary/10 px-2 py-0.5 text-xs font-medium text-brand-primary-strong dark:bg-brand-primary/15 dark:text-indigo-300">
+                            {activeFilterCount} active
+                        </span>
+                    )}
+                </div>
+                <button
+                    type="button"
+                    onClick={onResetFilters}
+                    className="cursor-pointer rounded-sm bg-transparent text-sm font-medium text-brand-primary-strong underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40 dark:text-indigo-300"
+                >
+                    Clear all
+                </button>
             </header>
 
             <div className="space-y-5 p-4">
                 <div className="space-y-2">
                     <ToggleFilterRow
-                        icon={<StarIcon size={17} aria-hidden="true" className="text-yellow-500 fill-current" />}
-                        title="Show Favorites Only"
-                        description="Focus on saved opportunities"
+                        Icon={StarIcon}
+                        tone="favorite"
+                        title="Favorites only"
+                        description="Your starred applications"
                         checked={showFavoritesOnly}
                         onCheckedChange={onShowFavoritesOnlyChange}
                     />
                     <ToggleFilterRow
-                        icon={<ClockAlertIcon size={17} aria-hidden="true" className="text-amber-600 dark:text-amber-300" />}
-                        title="Needs Follow-Up Only"
-                        description="Not updated in the last 14 days"
+                        Icon={ClockAlertIcon}
+                        tone="followUp"
+                        title="Needs follow-up"
+                        description="No update in 14+ days"
                         checked={showStaleOnly}
                         onCheckedChange={onShowStaleOnlyChange}
                     />
                 </div>
 
                 <div>
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                        Roles
-                    </p>
+                    <p className={sectionLabelClassName}>Status</p>
                     <div className="flex flex-wrap gap-2">
-                        {Object.values(Position).map((position) => {
-                            const selected = selectedPositions.includes(position);
+                        {Object.values(Status).map((status) => {
+                            const isSelected = selectedStatuses.includes(status);
+                            const count = countByStatus?.[status];
 
                             return (
-                                <button key={position}
+                                <button
+                                    key={status}
                                     type="button"
-                                    aria-pressed={selected}
-                                    className={selected ? activeFilterChipClassName : filterChipClassName}
-                                    onClick={() => onAddPositionFilter(position)}
+                                    aria-pressed={isSelected}
+                                    className={getChipClassName(isSelected)}
+                                    onClick={() => onToggleStatus(status)}
+                                >
+                                    <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${statusDotClassNames[status]}`} />
+                                    {toTitleCase(status)}
+                                    {count !== undefined && (
+                                        <span className="tabular-nums text-zinc-500 dark:text-zinc-400">{count}</span>
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+
+                <div>
+                    <p className={sectionLabelClassName}>Role</p>
+                    <div className="flex flex-wrap gap-2">
+                        {Object.values(Position).map((position) => {
+                            const isSelected = selectedPositions.includes(position);
+
+                            return (
+                                <button
+                                    key={position}
+                                    type="button"
+                                    aria-pressed={isSelected}
+                                    className={getChipClassName(isSelected)}
+                                    onClick={() => onTogglePosition(position)}
                                 >
                                     {toTitleCase(position)}
                                 </button>
@@ -125,43 +246,14 @@ export function FilterMenu({ showFavoritesOnly,
                 </div>
 
                 <div>
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                        Statuses
-                    </p>
-                    <div className="grid grid-cols-2 gap-2">
-                        {Object.values(Status).map((status) => {
-                            const selected = selectedStatuses.includes(status);
-
-                            return (
-                                <button
-                                    key={status}
-                                    type="button"
-                                    aria-pressed={selected}
-                                    className={`inline-flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold ring-1 transition hover:scale-[1.01] ${selected ? "scale-[1.01] ring-2 ring-brand-primary" : ""} ${statusToneClassNames[status]}`}
-                                    onClick={() => onAddStatusFilter(status)}
-                                >
-                                    {toTitleCase(status)}
-                                    <Check size={14} className={selected ? "opacity-100" : "opacity-40"} />
-                                </button>
-                            );
-                        })}
-                    </div>
+                    <p className={sectionLabelClassName}>Sort by</p>
+                    <SortControl selectedSort={selectedSort} onSortChange={onSortChange} />
                 </div>
-
             </div>
 
-            <div className="flex items-center gap-3 border-t border-zinc-100 bg-zinc-50 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900/70">
-                <Button
-                    variant="secondary"
-                    size="sm"
-                    leftIcon={<RotateCcw size={15} />}
-                    onClick={handleResetFilters}
-                    className=""
-                >
-                    Reset
-                </Button>
-               
-            </div>
+            <footer className="flex justify-end border-t border-zinc-200 bg-zinc-50 px-4 py-3 dark:border-white/10 dark:bg-white/5">
+                <Button size="sm" onClick={onClose}>{resultLabel}</Button>
+            </footer>
         </div>
     );
 }

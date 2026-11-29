@@ -7,6 +7,9 @@ import type { JobApplicationDto } from "../models/JobApplicationDto";
 import type { Position } from "../models/Position";
 import type { Status } from "../models/Status";
 
+/** "least-recently-updated" puts the applications that went longest without a change first. */
+export type ApplicationsSort = "newest" | "oldest" | "least-recently-updated";
+
 export type AllJobApplicationsParams = {
     name?: string;
     statuses?: Status[];
@@ -14,7 +17,7 @@ export type AllJobApplicationsParams = {
     favorites?: boolean;
     /** true: only applications not updated for 14 days (the backend owns the rule). */
     stale?: boolean;
-    sort?: "newest" | "oldest" | "least-recently-updated";
+    sort?: ApplicationsSort;
     page?: number;
     size?: number;
 };

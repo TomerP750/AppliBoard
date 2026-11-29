@@ -35,6 +35,7 @@ export function CreateModal({ isOpen, onClose }: CreateModalProps) {
             });
             // The backend logs an activity for every create, update and delete.
             queryClient.invalidateQueries({ queryKey: activityQueryKeys.all });
+            queryClient.invalidateQueries({ queryKey: ["analytics"] });
 
             onClose();
             toast.success("Application created successfully.");

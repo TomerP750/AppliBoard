@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ListFilter, Plus } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { usePaginationMetadata } from "../../../../shared/hooks/usePaginationMetadata";
 import { Button } from "../../../../shared/ui/Button";
 import { Pagination } from "../../../../shared/ui/Pagination";
@@ -18,6 +18,8 @@ export default function ApplicationsPage() {
 
     const [addModalOpen, setAddModalOpen] = useState<boolean>(false);
     const [isFilterMenuOpen, setIsFilterMenuOpen] = useState(false);
+    // Stable, because FilterMenu uses it in an effect (Escape to close).
+    const closeFilterMenu = useCallback(() => setIsFilterMenuOpen(false), []);
 
     const { allJobApplicationsParams,
         requestedName,
@@ -25,6 +27,8 @@ export default function ApplicationsPage() {
         showStaleOnly,
         requestedStatuses,
         requestedPositions,
+        requestedSort,
+        activeFilterCount,
         APPLICATIONS_PAGE_SIZE_OPTIONS,
         requestedPage,
         requestedPageSize,
@@ -33,6 +37,7 @@ export default function ApplicationsPage() {
         updatePageSizeParam,
         updateFavoritesFilter,
         updateStaleFilter,
+        updateSortParam,
         resetFilters,
         updateStatusFilter,
         updatePositionFilter } = useApplicationsFilters();
@@ -80,25 +85,36 @@ export default function ApplicationsPage() {
                             className="rounded-none!"
                             variant="secondary"
                             leftIcon={<ListFilter size={16} />}
+                            aria-expanded={isFilterMenuOpen}
                             onClick={() => setIsFilterMenuOpen((prev) => !prev)}
                         >
                             Filter
+                            {/* Always takes its space (hidden at 0), so the button never changes width. */}
+                            <span
+                                aria-hidden={activeFilterCount === 0}
+                                className={`min-w-7 rounded-full bg-brand-primary/10 px-1.5 text-center text-xs font-semibold tabular-nums text-brand-primary-strong dark:bg-brand-primary/15 dark:text-indigo-300 ${activeFilterCount === 0 ? "invisible" : ""}`}
+                            >
+                                {activeFilterCount}
+                            </span>
                         </Button>
 
                         {isFilterMenuOpen && (
                             <div className="absolute right-0 top-full z-20 mt-2">
                                 <FilterMenu
-                                    onClose={() => setIsFilterMenuOpen(false)}
+                                    onClose={closeFilterMenu}
                                     selectedStatuses={requestedStatuses}
                                     selectedPositions={requestedPositions}
-                                    onAddStatusFilter={updateStatusFilter}
-                                    onAddPositionFilter={updatePositionFilter}
+                                    selectedSort={requestedSort}
+                                    activeFilterCount={activeFilterCount}
+                                    resultCount={applications?.page.totalElements}
+                                    onToggleStatus={updateStatusFilter}
+                                    onTogglePosition={updatePositionFilter}
+                                    onSortChange={updateSortParam}
                                     showFavoritesOnly={showFavoritesOnly}
                                     onShowFavoritesOnlyChange={updateFavoritesFilter}
                                     showStaleOnly={showStaleOnly}
                                     onShowStaleOnlyChange={updateStaleFilter}
                                     onResetFilters={resetFilters}
-                                    onApplyFilters={() => setIsFilterMenuOpen(false)}
                                 />
                             </div>
                         )}

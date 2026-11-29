@@ -25,6 +25,7 @@ export function DeleteModal({ applicationId, isOpen, onClose }: DeleteModalProps
                 queryKey: ["applications"],
             });
             queryClient.invalidateQueries({ queryKey: activityQueryKeys.all });
+            queryClient.invalidateQueries({ queryKey: ["analytics"] });
 
             onClose();
             toast.success("Application deleted successfully.");

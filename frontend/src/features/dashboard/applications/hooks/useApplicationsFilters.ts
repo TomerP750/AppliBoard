@@ -2,7 +2,14 @@ import { useSearchParams } from "react-router-dom";
 import type { Position } from "../models/Position";
 import type { Status } from "../models/Status";
 import { getSearchParamNumber } from "../utils/getSearchParamNumber";
-import type { AllJobApplicationsParams } from "../api/jobApplicationService";
+import type { AllJobApplicationsParams, ApplicationsSort } from "../api/jobApplicationService";
+
+const DEFAULT_APPLICATIONS_SORT: ApplicationsSort = "newest";
+const APPLICATIONS_SORTS: ApplicationsSort[] = ["newest", "oldest", "least-recently-updated"];
+
+function toApplicationsSort(sortParam: string | null): ApplicationsSort {
+    return APPLICATIONS_SORTS.find((sort) => sort === sortParam) ?? DEFAULT_APPLICATIONS_SORT;
+}
 
 const DEFAULT_APPLICATIONS_PAGE = 0;
 const DEFAULT_APPLICATIONS_PAGE_SIZE = 12;
@@ -17,7 +24,11 @@ export function useApplicationsFilters() {
     const showStaleOnly = searchParams.get("stale") === "true";
     const requestedStatuses = searchParams.getAll("statuses") as Status[];
     const requestedPositions = searchParams.getAll("positions") as Position[];
-    const requestedSort = searchParams.get("sort") === "oldest" ? "oldest" : "newest";
+    const requestedSort = toApplicationsSort(searchParams.get("sort"));
+
+    /** Filters that narrow the list; sorting doesn't count. */
+    const activeFilterCount =
+        Number(showFavoritesOnly) + Number(showStaleOnly) + requestedStatuses.length + requestedPositions.length;
 
     const requestedPage = getSearchParamNumber(
         searchParams.get("page"),
@@ -106,6 +117,21 @@ export function useApplicationsFilters() {
 
     const updateStaleFilter = (checked: boolean) => updateToggleFilter("stale", checked);
 
+    const updateSortParam = (nextSort: ApplicationsSort) => {
+        const nextSearchParams = new URLSearchParams(searchParams);
+
+        if (nextSort === DEFAULT_APPLICATIONS_SORT) {
+            nextSearchParams.delete("sort");
+        } else {
+            nextSearchParams.set("sort", nextSort);
+        }
+
+        nextSearchParams.set("page", String(DEFAULT_APPLICATIONS_PAGE));
+        nextSearchParams.set("size", String(requestedPageSize));
+
+        setSearchParams(nextSearchParams);
+    };
+
     const resetFilters = () => {
         const nextSearchParams = new URLSearchParams(searchParams);
 
@@ -155,6 +181,7 @@ export function useApplicationsFilters() {
         requestedStatuses,
         requestedPositions,
         requestedSort,
+        activeFilterCount,
         requestedPage,
         requestedPageSize,
         allJobApplicationsParams,
@@ -166,6 +193,7 @@ export function useApplicationsFilters() {
         updatePageSizeParam,
         updateFavoritesFilter,
         updateStaleFilter,
+        updateSortParam,
         resetFilters,
         updateStatusFilter,
         updatePositionFilter,

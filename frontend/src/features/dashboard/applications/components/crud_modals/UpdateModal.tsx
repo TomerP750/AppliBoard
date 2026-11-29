@@ -65,6 +65,7 @@ export function UpdateModal({ application, isOpen, onClose }: UpdateModalProps) 
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["applications"] });
             queryClient.invalidateQueries({ queryKey: activityQueryKeys.all });
+            queryClient.invalidateQueries({ queryKey: ["analytics"] });
             onClose();
             toast.success("Application updated successfully.");
         },
