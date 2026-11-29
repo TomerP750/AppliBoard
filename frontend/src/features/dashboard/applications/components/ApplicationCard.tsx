@@ -1,4 +1,4 @@
-import { BriefcaseIcon, CalendarIcon, ClockAlertIcon, MapPinIcon, NotepadText, PencilIcon, Trash2Icon } from "lucide-react";
+import { BriefcaseIcon, Building2Icon, CalendarIcon, ClockAlertIcon, MapPinIcon, NotepadText, PencilIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../../../../shared/ui/Button";
 import { toTitleCase } from "../../../../shared/util/toTitleCase";
@@ -46,7 +46,6 @@ export function ApplicationCard({ application }: ApplicationCardProps) {
         day: "numeric",
     });
 
-    const companyInitial = application.name.trim().charAt(0).toUpperCase() || "?";
     const StatusIcon = getIconByStatus(application.status);
 
     return (
@@ -58,7 +57,7 @@ export function ApplicationCard({ application }: ApplicationCardProps) {
                         aria-hidden="true"
                         className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-primary/10 text-lg font-semibold text-brand-primary-strong ring-1 ring-inset ring-brand-primary/15 dark:bg-brand-primary/15 dark:text-indigo-300 dark:ring-brand-primary/25"
                     >
-                        {companyInitial}
+                        <Building2Icon size={22} strokeWidth={1.75} />
                     </div>
                     <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset ${statusPillClassNames[application.status]}`}>
                         <StatusIcon size={14} aria-hidden="true" className="shrink-0" />

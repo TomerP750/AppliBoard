@@ -1,4 +1,5 @@
-import { Check, RotateCcw, SlidersHorizontal, StarIcon } from "lucide-react";
+import { Check, ClockAlertIcon, RotateCcw, SlidersHorizontal, StarIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { toTitleCase } from "../../../../shared/util/toTitleCase";
 import { Position } from "../models/Position";
 import { Status } from "../models/Status";
@@ -15,13 +16,39 @@ const statusToneClassNames: Record<Status, string> = {
     [Status.REJECTED]: "bg-rose-50 text-rose-700 ring-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:ring-rose-900",
     [Status.IN_PROGRESS]: "bg-sky-50 text-sky-700 ring-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:ring-sky-900",
     [Status.PENDING]: "bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-900",
+    [Status.INTERVIEW_SCHEDULED]: "bg-indigo-50 text-indigo-700 ring-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:ring-indigo-900",
 };
+
+type ToggleFilterRowProps = {
+    icon: ReactNode;
+    title: string;
+    description: string;
+    checked: boolean;
+    onCheckedChange: (checked: boolean) => void;
+};
+
+function ToggleFilterRow({ icon, title, description, checked, onCheckedChange }: ToggleFilterRowProps) {
+    return (
+        <div className="flex w-full items-center justify-between gap-3 bg-zinc-50 px-3 py-3 text-left dark:bg-zinc-900">
+            <div className="flex items-center gap-3">
+                {icon}
+                <span>
+                    <span className="block text-sm font-medium text-zinc-900 dark:text-zinc-100">{title}</span>
+                    <span className="block text-xs text-zinc-500 dark:text-zinc-400">{description}</span>
+                </span>
+            </div>
+            <Switch checked={checked} onCheckedChange={onCheckedChange} />
+        </div>
+    );
+}
 
 interface FilterMenuProps {
     showFavoritesOnly: boolean;
+    showStaleOnly: boolean;
     selectedStatuses: Status[];
     selectedPositions: Position[];
     onShowFavoritesOnlyChange: (checked: boolean) => void;
+    onShowStaleOnlyChange: (checked: boolean) => void;
     onResetFilters: () => void;
     onApplyFilters: () => void;
     onAddStatusFilter: (status: Status) => void;
@@ -29,10 +56,12 @@ interface FilterMenuProps {
     onClose: () => void;
 }
 
-export function FilterMenu({ showFavoritesOnly, 
+export function FilterMenu({ showFavoritesOnly,
+    showStaleOnly,
     selectedStatuses,
     selectedPositions,
-    onShowFavoritesOnlyChange, 
+    onShowFavoritesOnlyChange,
+    onShowStaleOnlyChange,
     onResetFilters, 
     onApplyFilters,
     onAddStatusFilter,
@@ -56,27 +85,21 @@ export function FilterMenu({ showFavoritesOnly,
             </header>
 
             <div className="space-y-5 p-4">
-                <div
-                    className="flex w-full items-center justify-between bg-zinc-50 px-3 py-3 text-left dark:bg-zinc-900"
-                >
-                    <div className="flex items-center gap-3">
-                        <StarIcon size={17} className="text-yellow-500 fill-current" />
-                        <span>
-                            <span className="block text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                                Show Favorites Only
-                            </span>
-                            <span className="block text-xs text-zinc-500 dark:text-zinc-400">
-                                Focus on saved opportunities
-                            </span>
-                        </span>
-                    </div>
-
-                    {/* Switch */}
-                    <Switch
+                <div className="space-y-2">
+                    <ToggleFilterRow
+                        icon={<StarIcon size={17} aria-hidden="true" className="text-yellow-500 fill-current" />}
+                        title="Show Favorites Only"
+                        description="Focus on saved opportunities"
                         checked={showFavoritesOnly}
                         onCheckedChange={onShowFavoritesOnlyChange}
                     />
-
+                    <ToggleFilterRow
+                        icon={<ClockAlertIcon size={17} aria-hidden="true" className="text-amber-600 dark:text-amber-300" />}
+                        title="Needs Follow-Up Only"
+                        description="Not updated in the last 14 days"
+                        checked={showStaleOnly}
+                        onCheckedChange={onShowStaleOnlyChange}
+                    />
                 </div>
 
                 <div>

@@ -1,16 +1,16 @@
-import { ArrowRightIcon, CheckCircle2, ClockAlertIcon, RotateCcw } from "lucide-react";
+import { ArrowRightIcon, Building2Icon, CheckCircle2, ClockAlertIcon, RotateCcw } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "../../../../shared/ui/Button";
 import { useFollowUpApplications } from "../hooks/useFollowUpApplications";
 import type { FollowUpApplication } from "../models/FollowUpApplication";
 
-const APPLICATIONS_PATH = "/dashboard/applications";
+// Opens the Applications page with the "Needs Follow-Up Only" filter already on.
+const STALE_APPLICATIONS_PATH = "/dashboard/applications?stale=true";
 const SKELETON_ROW_COUNT = 3;
 /** Mirrors StaleApplicationPolicy.STALE_AFTER on the backend. */
 const STALE_AFTER_DAYS = 14;
 
 function FollowUpRow({ application }: { application: FollowUpApplication }) {
-    const companyInitial = application.companyName.trim().charAt(0).toUpperCase() || "?";
     const { daysSinceUpdate } = application;
     // Without a date we still know it's stale, so show the minimum instead of a number we don't have.
     const staleLabel = daysSinceUpdate === null
@@ -23,7 +23,7 @@ function FollowUpRow({ application }: { application: FollowUpApplication }) {
                 aria-hidden="true"
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-primary/10 text-sm font-semibold text-brand-primary-strong dark:bg-brand-primary/15 dark:text-indigo-300"
             >
-                {companyInitial}
+                <Building2Icon size={18} strokeWidth={1.75} />
             </span>
 
             <div className="min-w-0 flex-1">
@@ -84,10 +84,10 @@ export function FollowUpList() {
                     </div>
                 </div>
                 <Link
-                    to={APPLICATIONS_PATH}
+                    to={STALE_APPLICATIONS_PATH}
                     className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-sm font-medium text-brand-primary-strong hover:bg-brand-primary/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40 dark:text-indigo-300"
                 >
-                    All applications
+                    View all
                     <ArrowRightIcon size={15} aria-hidden="true" />
                 </Link>
             </header>

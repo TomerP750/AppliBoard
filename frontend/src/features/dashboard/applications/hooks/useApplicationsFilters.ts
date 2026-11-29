@@ -14,6 +14,7 @@ export function useApplicationsFilters() {
 
     const requestedName = searchParams.get("name") ?? "";
     const showFavoritesOnly = searchParams.get("favorites") === "true";
+    const showStaleOnly = searchParams.get("stale") === "true";
     const requestedStatuses = searchParams.getAll("statuses") as Status[];
     const requestedPositions = searchParams.getAll("positions") as Position[];
     const requestedSort = searchParams.get("sort") === "oldest" ? "oldest" : "newest";
@@ -39,6 +40,7 @@ export function useApplicationsFilters() {
         statuses: requestedStatuses.length ? requestedStatuses : undefined,
         positions: requestedPositions.length ? requestedPositions : undefined,
         favorites: showFavoritesOnly ? true : undefined,
+        stale: showStaleOnly ? true : undefined,
         sort: requestedSort,
         page: requestedPage,
         size: requestedPageSize,
@@ -84,14 +86,14 @@ export function useApplicationsFilters() {
         setSearchParams(nextSearchParams);
     };
 
-    const updateFavoritesFilter = (checked: boolean) => {
-        
+    /** Sets an on/off filter like "favorites" or "stale" and goes back to the first page. */
+    const updateToggleFilter = (paramName: "favorites" | "stale", checked: boolean) => {
         const nextSearchParams = new URLSearchParams(searchParams);
 
         if (checked) {
-            nextSearchParams.set("favorites", "true");
+            nextSearchParams.set(paramName, "true");
         } else {
-            nextSearchParams.delete("favorites");
+            nextSearchParams.delete(paramName);
         }
 
         nextSearchParams.set("page", String(DEFAULT_APPLICATIONS_PAGE));
@@ -100,11 +102,16 @@ export function useApplicationsFilters() {
         setSearchParams(nextSearchParams);
     };
 
+    const updateFavoritesFilter = (checked: boolean) => updateToggleFilter("favorites", checked);
+
+    const updateStaleFilter = (checked: boolean) => updateToggleFilter("stale", checked);
+
     const resetFilters = () => {
         const nextSearchParams = new URLSearchParams(searchParams);
 
         nextSearchParams.delete("name");
         nextSearchParams.delete("favorites");
+        nextSearchParams.delete("stale");
         nextSearchParams.delete("statuses");
         nextSearchParams.delete("positions");
         nextSearchParams.delete("sort");
@@ -144,6 +151,7 @@ export function useApplicationsFilters() {
     return {
         requestedName,
         showFavoritesOnly,
+        showStaleOnly,
         requestedStatuses,
         requestedPositions,
         requestedSort,
@@ -157,6 +165,7 @@ export function useApplicationsFilters() {
         updatePaginationParams,
         updatePageSizeParam,
         updateFavoritesFilter,
+        updateStaleFilter,
         resetFilters,
         updateStatusFilter,
         updatePositionFilter,

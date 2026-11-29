@@ -22,6 +22,7 @@ export default function ApplicationsPage() {
     const { allJobApplicationsParams,
         requestedName,
         showFavoritesOnly,
+        showStaleOnly,
         requestedStatuses,
         requestedPositions,
         APPLICATIONS_PAGE_SIZE_OPTIONS,
@@ -31,6 +32,7 @@ export default function ApplicationsPage() {
         updatePaginationParams,
         updatePageSizeParam,
         updateFavoritesFilter,
+        updateStaleFilter,
         resetFilters,
         updateStatusFilter,
         updatePositionFilter } = useApplicationsFilters();
@@ -93,6 +95,8 @@ export default function ApplicationsPage() {
                                     onAddPositionFilter={updatePositionFilter}
                                     showFavoritesOnly={showFavoritesOnly}
                                     onShowFavoritesOnlyChange={updateFavoritesFilter}
+                                    showStaleOnly={showStaleOnly}
+                                    onShowStaleOnlyChange={updateStaleFilter}
                                     onResetFilters={resetFilters}
                                     onApplyFilters={() => setIsFilterMenuOpen(false)}
                                 />
