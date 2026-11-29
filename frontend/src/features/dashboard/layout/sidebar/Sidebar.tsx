@@ -1,5 +1,6 @@
-import { ChevronLeft, ChevronRight, LayoutDashboard, LogOut } from "lucide-react";
+import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import appliboardIcon from "../../../../assets/appliboard-icon.svg";
 import { useTheme } from "../../../../shared/context/ThemeContext";
 import { Badge } from "../../../../shared/ui/Badge";
 import { useAuth } from "../../../authentication/contexts/AuthContext";
@@ -47,11 +48,11 @@ export function Sidebar() {
                 {/* Brand */}
                 <div className={`mb-8 flex ${isCollapsed ? "justify-center" : ""}`}>
                     {isCollapsed ? (
-                        <LayoutDashboard size={22} strokeWidth={1.2} role="img" aria-label="AppliBoard" />
+                        <img src={appliboardIcon} alt="AppliBoard" className="h-9 w-9" />
                     ) : (
                         <div className="min-w-0">
-                            <h2 className="inline-flex items-center gap-2 text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-                                <LayoutDashboard size={20} strokeWidth={1.2} />
+                            <h2 className="inline-flex items-center gap-2.5 text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+                                <img src={appliboardIcon} alt="" className="h-8 w-8" />
                                 <span>AppliBoard</span>
                             </h2>
                             <p className="mt-1 truncate text-sm text-zinc-500 dark:text-white/40">

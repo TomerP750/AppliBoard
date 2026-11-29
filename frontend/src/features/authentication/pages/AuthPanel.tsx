@@ -1,5 +1,5 @@
-import { LayoutDashboard } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
+import appliboardIcon from "../../../assets/appliboard-icon.svg";
 
 
 export function AuthPanel() {
@@ -17,9 +17,7 @@ export function AuthPanel() {
                     to="/"
                     className="inline-flex items-center gap-2.5 rounded-lg text-xl font-semibold tracking-tight text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40 md:text-2xl dark:text-white"
                 >
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-primary-strong text-white">
-                        <LayoutDashboard size={18} aria-hidden="true" />
-                    </span>
+                    <img src={appliboardIcon} alt="" className="h-8 w-8 md:h-9 md:w-9" />
                     AppliBoard
                 </NavLink>
             </div>

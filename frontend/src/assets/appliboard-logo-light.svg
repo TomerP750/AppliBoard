@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 208 48" fill="none" role="img" aria-label="AppliBoard">
+  <defs>
+    <linearGradient id="appliboard-light-gradient" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4f46e5"/>
+      <stop offset="0.55" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Icon: a stack of application cards, the front one accepted -->
+  <rect width="48" height="48" rx="12" fill="url(#appliboard-light-gradient)"/>
+  <rect x="12" y="9" width="22" height="27" rx="4" fill="#ffffff" fill-opacity="0.45" transform="rotate(-10 23 22.5)"/>
+  <rect x="13" y="11" width="22" height="27" rx="4" fill="#ffffff"/>
+  <path d="M18 18 H30 M18 23 H26" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="34" cy="35" r="7.5" fill="#10b981" stroke="#ffffff" stroke-width="2"/>
+  <path d="M30.8 35.2 L33.1 37.4 L37.2 32.8" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Wordmark -->
+  <text x="60" y="32.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif" font-size="24" font-weight="700" letter-spacing="-0.4" textLength="144" lengthAdjust="spacingAndGlyphs">
+    <tspan fill="#0f172a">Appli</tspan><tspan fill="#4f46e5">Board</tspan>
+  </text>
+</svg>

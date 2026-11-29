@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import appliboardIcon from "../../../assets/appliboard-icon.svg";
 import rightSideImage from "../../../assets/HeroImage.jpg";
 
 export function Hero() {
@@ -16,7 +17,8 @@ export function Hero() {
 
                 {/* NAVBAR */}
                 <div className="w-full h-20 md:h-24 flex items-center justify-between text-white px-6 md:px-10">
-                    <h1 className="text-xl md:text-2xl font-semibold tracking-tight">
+                    <h1 className="inline-flex items-center gap-2.5 text-xl md:text-2xl font-semibold tracking-tight">
+                        <img src={appliboardIcon} alt="" className="h-8 w-8 md:h-9 md:w-9" />
                         AppliBoard
                     </h1>
 
