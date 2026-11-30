@@ -15,6 +15,7 @@ public class JobApplicationMapper {
                 entity.getCity(),
                 entity.getStatus(),
                 entity.getPosition(),
+                entity.getApplicationType(),
                 entity.getIsFavorite(),
                 entity.getNote(),
                 entity.getAppliedAt(),

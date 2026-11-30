@@ -2,6 +2,7 @@ package com.backend.appliboard;
 
 import com.backend.appliboard.features.activity.ActivityService;
 import com.backend.appliboard.features.activity.ActivityType;
+import com.backend.appliboard.features.job_application.ApplicationType;
 import com.backend.appliboard.features.job_application.JobApplication;
 import com.backend.appliboard.features.job_application.JobApplicationRepository;
 import com.backend.appliboard.features.job_application.JobApplicationService;
@@ -127,6 +128,7 @@ public class JobApplicationServiceTest {
                 "appli",
                 List.of(Status.PENDING),
                 List.of(Position.BACKEND),
+                List.of(ApplicationType.REFERRAL),
                 false,
                 true
         );
@@ -176,6 +178,7 @@ public class JobApplicationServiceTest {
         assertEquals(dto.city(), savedApplication.getCity());
         assertEquals(dto.status(), savedApplication.getStatus());
         assertEquals(dto.position(), savedApplication.getPosition());
+        assertEquals(dto.applicationType(), savedApplication.getApplicationType());
         assertEquals(dto.note(), savedApplication.getNote());
         assertEquals(user, savedApplication.getUser());
         assertFalse(savedApplication.getIsFavorite());
@@ -198,6 +201,7 @@ public class JobApplicationServiceTest {
                 null,
                 Status.ACCEPTED,
                 Position.FULLSTACK,
+                ApplicationType.HR_OUTREACH,
                 true,
                 null
         );
@@ -209,6 +213,7 @@ public class JobApplicationServiceTest {
         assertEquals("City1", jobApplication.getCity());
         assertEquals(Status.ACCEPTED, jobApplication.getStatus());
         assertEquals(Position.FULLSTACK, jobApplication.getPosition());
+        assertEquals(ApplicationType.HR_OUTREACH, jobApplication.getApplicationType());
         assertTrue(jobApplication.getIsFavorite());
         assertEquals("Initial note", jobApplication.getNote());
         verify(jobApplicationRepository).save(jobApplication);
@@ -220,12 +225,13 @@ public class JobApplicationServiceTest {
     @Test
     public void updateJobApplication_ShouldNotPublishApplicationsChanged_WhenStatusIsNotUpdated()
             throws NotFoundException, UnauthorizedException {
-        UpdateJobApplicationDto dto = new UpdateJobApplicationDto("Renamed Company", null, null, null, null, null);
+        UpdateJobApplicationDto dto = new UpdateJobApplicationDto("Renamed Company", null, null, null, null, null, null);
         when(jobApplicationRepository.findById(JOB_APPLICATION_ID)).thenReturn(Optional.of(jobApplication));
 
         jobApplicationService.updateJobApplication(USER_ID, JOB_APPLICATION_ID, dto);
 
         assertEquals(Status.PENDING, jobApplication.getStatus());
+        assertEquals(ApplicationType.REGULAR, jobApplication.getApplicationType());
         verifyNoInteractions(eventPublisher);
     }
 
@@ -301,6 +307,7 @@ public class JobApplicationServiceTest {
         assertEquals(jobApplication.getCity(), dto.city());
         assertEquals(jobApplication.getStatus(), dto.status());
         assertEquals(jobApplication.getPosition(), dto.position());
+        assertEquals(jobApplication.getApplicationType(), dto.applicationType());
         assertEquals(jobApplication.getIsFavorite(), dto.isFavorite());
         assertEquals(jobApplication.getNote(), dto.note());
         assertEquals(jobApplication.getAppliedAt(), dto.appliedAt());
@@ -312,7 +319,7 @@ public class JobApplicationServiceTest {
     }
 
     private static JobApplicationFilterDto emptyFilters() {
-        return new JobApplicationFilterDto(null, null, null, null, null);
+        return new JobApplicationFilterDto(null, null, null, null, null, null);
     }
 
     private static CreateJobApplicationDto createDto() {
@@ -321,6 +328,7 @@ public class JobApplicationServiceTest {
                 "Test",
                 Status.IN_PROGRESS,
                 Position.FULLSTACK,
+                ApplicationType.REFERRAL,
                 "Created note"
         );
     }
@@ -331,6 +339,7 @@ public class JobApplicationServiceTest {
                 "CityNew",
                 Status.ACCEPTED,
                 Position.FULLSTACK,
+                ApplicationType.HR_OUTREACH,
                 true,
                 "Updated note"
         );

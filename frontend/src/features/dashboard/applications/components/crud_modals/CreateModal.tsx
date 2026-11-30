@@ -1,4 +1,4 @@
-import { BriefcaseIcon, Building2Icon, FileTextIcon, MapPinIcon } from "lucide-react";
+import { BriefcaseIcon, Building2Icon, FileTextIcon, MapPinIcon, SendIcon } from "lucide-react";
 import { Button } from "../../../../../shared/ui/Button";
 import { Input } from "../../../../../shared/ui/Input";
 import { Modal } from "../../../../../shared/ui/Modal";
@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import type { CreateJobApplicationDto } from "../../models/CreateJobApplicationDto";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import jobApplicationService from "../../api/jobApplicationService";
+import { ApplicationType, applicationTypeLabels } from "../../models/ApplicationType";
 import { Position } from "../../models/Position";
 import { Status } from "../../models/Status";
 import { toast } from "react-toastify";
@@ -132,6 +133,25 @@ export function CreateModal({ isOpen, onClose }: CreateModalProps) {
                             ))}
                         </select>
                         {errors.position && <p className="text-sm text-red-500">{errors.position.message}</p>}
+                    </label>
+
+                    <label className="flex flex-col gap-1.5 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                        <span className="inline-flex items-center gap-2">
+                            <SendIcon size={16} className="text-zinc-400 dark:text-zinc-500" />
+                            Application Type
+                        </span>
+                        <select
+                            defaultValue={ApplicationType.REGULAR}
+                            {...register("applicationType", { required: "Application type is required" })}
+                            className={getSelectClassName(Boolean(errors.applicationType))}
+                        >
+                            {Object.values(ApplicationType).map((applicationType) => (
+                                <option key={applicationType} value={applicationType}>
+                                    {applicationTypeLabels[applicationType]}
+                                </option>
+                            ))}
+                        </select>
+                        {errors.applicationType && <p className="text-sm text-red-500">{errors.applicationType.message}</p>}
                     </label>
 
                     <TextArea

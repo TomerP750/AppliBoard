@@ -5,6 +5,7 @@ import { toTitleCase } from "../../../../shared/util/toTitleCase";
 import { getIconByStatus } from "../../analytics/utils/getIconByStatus";
 import type { JobApplicationDto } from "../models/JobApplicationDto";
 import type { Status } from "../models/Status";
+import { ApplicationTypeBadge } from "./ApplicationTypeBadge";
 import { DeleteModal } from "./crud_modals/DeleteModal";
 import { UpdateModal } from "./crud_modals/UpdateModal";
 import { FavoriteButton } from "./FavoriteButton";
@@ -100,10 +101,13 @@ export function ApplicationCard({ application }: ApplicationCardProps) {
                     {application.name}
                 </h3>
                 <div className="mt-1 flex items-center justify-between gap-3">
-                    <p className="flex min-w-0 items-center gap-1.5 text-sm text-zinc-600 dark:text-zinc-400">
-                        <BriefcaseIcon size={15} aria-hidden="true" className="shrink-0" />
-                        <span className="min-w-0 truncate">{toTitleCase(application.position)}</span>
-                    </p>
+                    <div className="flex min-w-0 items-center gap-2">
+                        <p className="flex min-w-0 items-center gap-1.5 text-sm text-zinc-600 dark:text-zinc-400">
+                            <BriefcaseIcon size={15} aria-hidden="true" className="shrink-0" />
+                            <span className="min-w-0 truncate">{toTitleCase(application.position)}</span>
+                        </p>
+                        <ApplicationTypeBadge applicationType={application.applicationType} />
+                    </div>
                     {application.isStale && (
                         <p
                             title="No updates on this application for a while"

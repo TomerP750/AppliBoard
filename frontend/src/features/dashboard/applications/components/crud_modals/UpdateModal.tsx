@@ -1,4 +1,4 @@
-import { BriefcaseIcon, Building2Icon, FileTextIcon, MapPinIcon, PencilIcon } from "lucide-react";
+import { BriefcaseIcon, Building2Icon, FileTextIcon, MapPinIcon, PencilIcon, SendIcon } from "lucide-react";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -8,6 +8,7 @@ import { Modal } from "../../../../../shared/ui/Modal";
 import { toTitleCase } from "../../../../../shared/util/toTitleCase";
 import jobApplicationService from "../../api/jobApplicationService";
 import type { JobApplicationDto } from "../../models/JobApplicationDto";
+import { ApplicationType, applicationTypeLabels } from "../../models/ApplicationType";
 import { Position } from "../../models/Position";
 import { Status } from "../../models/Status";
 import type { UpdateJobApplicationDto } from "../../models/UpdateJobApplicationDto";
@@ -29,29 +30,28 @@ const fieldLabelClasses =
 
 const fieldIconClasses = "text-zinc-400 dark:text-zinc-500";
 
+function toUpdateFormValues(application: JobApplicationDto): UpdateJobApplicationDto {
+    return {
+        name: application.name,
+        city: application.city,
+        status: application.status,
+        position: application.position,
+        applicationType: application.applicationType,
+        note: application.note,
+    };
+}
+
 export function UpdateModal({ application, isOpen, onClose }: UpdateModalProps) {
 
     const queryClient = useQueryClient();
 
     const { register, handleSubmit, reset, formState: { errors } } = useForm<UpdateJobApplicationDto>({
-        defaultValues: {
-            name: application.name,
-            city: application.city,
-            status: application.status,
-            position: application.position,
-            note: application.note,
-        },
+        defaultValues: toUpdateFormValues(application),
     });
 
     useEffect(() => {
         if (isOpen) {
-            reset({
-                name: application.name,
-                city: application.city,
-                status: application.status,
-                position: application.position,
-                note: application.note,
-            });
+            reset(toUpdateFormValues(application));
         }
     }, [application, isOpen, reset]);
 
@@ -198,6 +198,30 @@ export function UpdateModal({ application, isOpen, onClose }: UpdateModalProps) 
                         </div>
                     </div>
 
+                    <div className="flex flex-col gap-1.5">
+                        <label htmlFor="update-application-type" className={fieldLabelClasses}>
+                            <SendIcon size={16} className={fieldIconClasses} />
+                            Application Type
+                        </label>
+                        <select
+                            id="update-application-type"
+                            disabled={isPending}
+                            aria-invalid={errors.applicationType ? true : undefined}
+                            {...register("applicationType", { required: "Application type is required" })}
+                            className={getSelectClassName(Boolean(errors.applicationType))}
+                        >
+                            {Object.values(ApplicationType).map((applicationType) => (
+                                <option key={applicationType} value={applicationType}>
+                                    {applicationTypeLabels[applicationType]}
+                                </option>
+                            ))}
+                        </select>
+                        {errors.applicationType ? (
+                            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+                                {errors.applicationType.message}
+                            </p>
+                        ) : null}
+                    </div>
 
                     <div className="flex flex-col gap-1.5">
                         <TextArea

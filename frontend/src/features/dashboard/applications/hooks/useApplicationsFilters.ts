@@ -1,8 +1,11 @@
 import { useSearchParams } from "react-router-dom";
+import type { ApplicationType } from "../models/ApplicationType";
 import type { Position } from "../models/Position";
 import type { Status } from "../models/Status";
 import { getSearchParamNumber } from "../utils/getSearchParamNumber";
 import type { AllJobApplicationsParams, ApplicationsSort } from "../api/jobApplicationService";
+
+type MultiSelectFilterParam = "statuses" | "positions" | "applicationTypes";
 
 const DEFAULT_APPLICATIONS_SORT: ApplicationsSort = "newest";
 const APPLICATIONS_SORTS: ApplicationsSort[] = ["newest", "oldest", "least-recently-updated"];
@@ -24,11 +27,13 @@ export function useApplicationsFilters() {
     const showStaleOnly = searchParams.get("stale") === "true";
     const requestedStatuses = searchParams.getAll("statuses") as Status[];
     const requestedPositions = searchParams.getAll("positions") as Position[];
+    const requestedApplicationTypes = searchParams.getAll("applicationTypes") as ApplicationType[];
     const requestedSort = toApplicationsSort(searchParams.get("sort"));
 
     /** Filters that narrow the list; sorting doesn't count. */
     const activeFilterCount =
-        Number(showFavoritesOnly) + Number(showStaleOnly) + requestedStatuses.length + requestedPositions.length;
+        Number(showFavoritesOnly) + Number(showStaleOnly)
+        + requestedStatuses.length + requestedPositions.length + requestedApplicationTypes.length;
 
     const requestedPage = getSearchParamNumber(
         searchParams.get("page"),
@@ -50,6 +55,7 @@ export function useApplicationsFilters() {
         name: requestedName || undefined,
         statuses: requestedStatuses.length ? requestedStatuses : undefined,
         positions: requestedPositions.length ? requestedPositions : undefined,
+        applicationTypes: requestedApplicationTypes.length ? requestedApplicationTypes : undefined,
         favorites: showFavoritesOnly ? true : undefined,
         stale: showStaleOnly ? true : undefined,
         sort: requestedSort,
@@ -140,6 +146,7 @@ export function useApplicationsFilters() {
         nextSearchParams.delete("stale");
         nextSearchParams.delete("statuses");
         nextSearchParams.delete("positions");
+        nextSearchParams.delete("applicationTypes");
         nextSearchParams.delete("sort");
         nextSearchParams.set("page", String(DEFAULT_APPLICATIONS_PAGE));
         nextSearchParams.set("size", String(requestedPageSize));
@@ -147,31 +154,28 @@ export function useApplicationsFilters() {
         setSearchParams(nextSearchParams);
     };
 
-    const updateStatusFilter = (status: Status) => {
+    /** Adds or removes one value of a multi-select filter like "statuses" and goes back to the first page. */
+    const toggleMultiSelectFilter = <T extends string>(paramName: MultiSelectFilterParam, selectedValues: T[], value: T) => {
         const nextSearchParams = new URLSearchParams(searchParams);
-        const nextStatuses = requestedStatuses.includes(status)
-            ? requestedStatuses.filter((selectedStatus) => selectedStatus !== status)
-            : [...requestedStatuses, status];
+        const nextValues = selectedValues.includes(value)
+            ? selectedValues.filter((selectedValue) => selectedValue !== value)
+            : [...selectedValues, value];
 
-        nextSearchParams.delete("statuses");
-        nextStatuses.forEach((selectedStatus) => nextSearchParams.append("statuses", selectedStatus));
+        nextSearchParams.delete(paramName);
+        nextValues.forEach((selectedValue) => nextSearchParams.append(paramName, selectedValue));
         nextSearchParams.set("page", String(DEFAULT_APPLICATIONS_PAGE));
         nextSearchParams.set("size", String(requestedPageSize));
         setSearchParams(nextSearchParams);
     };
 
-    const updatePositionFilter = (position: Position) => {
-        const nextSearchParams = new URLSearchParams(searchParams);
-        const nextPositions = requestedPositions.includes(position)
-            ? requestedPositions.filter((selectedPosition) => selectedPosition !== position)
-            : [...requestedPositions, position];
+    const updateStatusFilter = (status: Status) =>
+        toggleMultiSelectFilter("statuses", requestedStatuses, status);
 
-        nextSearchParams.delete("positions");
-        nextPositions.forEach((selectedPosition) => nextSearchParams.append("positions", selectedPosition));
-        nextSearchParams.set("page", String(DEFAULT_APPLICATIONS_PAGE));
-        nextSearchParams.set("size", String(requestedPageSize));
-        setSearchParams(nextSearchParams);
-    };
+    const updatePositionFilter = (position: Position) =>
+        toggleMultiSelectFilter("positions", requestedPositions, position);
+
+    const updateApplicationTypeFilter = (applicationType: ApplicationType) =>
+        toggleMultiSelectFilter("applicationTypes", requestedApplicationTypes, applicationType);
 
 
     return {
@@ -180,6 +184,7 @@ export function useApplicationsFilters() {
         showStaleOnly,
         requestedStatuses,
         requestedPositions,
+        requestedApplicationTypes,
         requestedSort,
         activeFilterCount,
         requestedPage,
@@ -197,6 +202,7 @@ export function useApplicationsFilters() {
         resetFilters,
         updateStatusFilter,
         updatePositionFilter,
+        updateApplicationTypeFilter,
         handleSearch,
     };
 }

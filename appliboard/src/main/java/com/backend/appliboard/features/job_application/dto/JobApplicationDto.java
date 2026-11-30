@@ -1,5 +1,6 @@
 package com.backend.appliboard.features.job_application.dto;
 
+import com.backend.appliboard.features.job_application.ApplicationType;
 import com.backend.appliboard.features.job_application.Position;
 import com.backend.appliboard.features.job_application.Status;
 
@@ -12,6 +13,7 @@ public record JobApplicationDto(
         String city,
         Status status,
         Position position,
+        ApplicationType applicationType,
         Boolean isFavorite,
         String note,
         Instant appliedAt,

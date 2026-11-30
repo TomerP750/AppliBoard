@@ -47,6 +47,7 @@ public class JobApplicationController {
                                                       @RequestParam(name = "name", required = false) String name,
                                                       @RequestParam(name = "statuses", required = false) List<Status> statuses,
                                                       @RequestParam(name = "positions", required = false) List<Position> positions,
+                                                      @RequestParam(name = "applicationTypes", required = false) List<ApplicationType> applicationTypes,
                                                       @RequestParam(name = "favorites", required = false) Boolean favorites,
                                                       @RequestParam(name = "stale", required = false) Boolean stale,
                                                       @RequestParam(name = "sort", defaultValue = "newest") String sort,
@@ -54,7 +55,7 @@ public class JobApplicationController {
                                                       @RequestParam(name = "size", defaultValue = "10") int size) {
 
         Pageable pageable = createApplicationsPageable(page, size, sort);
-        JobApplicationFilterDto filters = new JobApplicationFilterDto(name, statuses, positions, favorites, stale);
+        JobApplicationFilterDto filters = new JobApplicationFilterDto(name, statuses, positions, applicationTypes, favorites, stale);
         UUID userId = user.getUserId();
         return jobApplicationService.allJobApplications(userId, filters, pageable);
     }

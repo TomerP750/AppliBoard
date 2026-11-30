@@ -70,6 +70,7 @@ public class JobApplicationService implements IJobApplicationService {
                 .city(dto.city())
                 .isFavorite(false)
                 .position(dto.position())
+                .applicationType(dto.applicationType())
                 .note(dto.note())
                 .user(user)
                 .build();
@@ -104,6 +105,9 @@ public class JobApplicationService implements IJobApplicationService {
         }
         if (dto.position() != null) {
             jobApplication.setPosition(dto.position());
+        }
+        if (dto.applicationType() != null) {
+            jobApplication.setApplicationType(dto.applicationType());
         }
         if (dto.isFavorite() != null) {
             jobApplication.setIsFavorite(dto.isFavorite());
@@ -181,6 +185,7 @@ public class JobApplicationService implements IJobApplicationService {
                 .and(JobApplicationSpecifications.nameContains(filters.name()))
                 .and(JobApplicationSpecifications.hasStatuses(filters.statuses()))
                 .and(JobApplicationSpecifications.hasPositions(filters.positions()))
+                .and(JobApplicationSpecifications.hasApplicationTypes(filters.applicationTypes()))
                 .and(JobApplicationSpecifications.hasFavorite(filters.isFavorite()))
                 .and(JobApplicationSpecifications.hasStale(filters.isStale(), Instant.now()));
     }

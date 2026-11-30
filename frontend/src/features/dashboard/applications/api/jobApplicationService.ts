@@ -4,6 +4,7 @@ import axios from "axios";
 import type { UpdateJobApplicationDto } from "../models/UpdateJobApplicationDto";
 import type { PageResponse } from "../../../../shared/models/PageResponse";
 import type { JobApplicationDto } from "../models/JobApplicationDto";
+import type { ApplicationType } from "../models/ApplicationType";
 import type { Position } from "../models/Position";
 import type { Status } from "../models/Status";
 
@@ -14,6 +15,7 @@ export type AllJobApplicationsParams = {
     name?: string;
     statuses?: Status[];
     positions?: Position[];
+    applicationTypes?: ApplicationType[];
     favorites?: boolean;
     /** true: only applications not updated for 14 days (the backend owns the rule). */
     stale?: boolean;

@@ -3,6 +3,7 @@ package com.backend.appliboard.features.job_application;
 import com.backend.appliboard.features.user.User;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.ColumnDefault;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -41,6 +42,12 @@ public class JobApplication {
 
     @Enumerated(EnumType.STRING)
     private Position position;
+
+    // The column default backfills rows that existed before this column was added.
+    @Enumerated(EnumType.STRING)
+    @ColumnDefault("'REGULAR'")
+    @Builder.Default
+    private ApplicationType applicationType = ApplicationType.REGULAR;
 
     private Boolean isFavorite;
 

@@ -27,6 +27,7 @@ export default function ApplicationsPage() {
         showStaleOnly,
         requestedStatuses,
         requestedPositions,
+        requestedApplicationTypes,
         requestedSort,
         activeFilterCount,
         APPLICATIONS_PAGE_SIZE_OPTIONS,
@@ -40,7 +41,8 @@ export default function ApplicationsPage() {
         updateSortParam,
         resetFilters,
         updateStatusFilter,
-        updatePositionFilter } = useApplicationsFilters();
+        updatePositionFilter,
+        updateApplicationTypeFilter } = useApplicationsFilters();
 
     const { data: applications, isLoading, isError } = useQuery({
         queryKey: ["applications", allJobApplicationsParams],
@@ -104,11 +106,13 @@ export default function ApplicationsPage() {
                                     onClose={closeFilterMenu}
                                     selectedStatuses={requestedStatuses}
                                     selectedPositions={requestedPositions}
+                                    selectedApplicationTypes={requestedApplicationTypes}
                                     selectedSort={requestedSort}
                                     activeFilterCount={activeFilterCount}
                                     resultCount={applications?.page.totalElements}
                                     onToggleStatus={updateStatusFilter}
                                     onTogglePosition={updatePositionFilter}
+                                    onToggleApplicationType={updateApplicationTypeFilter}
                                     onSortChange={updateSortParam}
                                     showFavoritesOnly={showFavoritesOnly}
                                     onShowFavoritesOnlyChange={updateFavoritesFilter}

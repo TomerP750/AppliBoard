@@ -62,6 +62,16 @@ public final class JobApplicationSpecifications {
         };
     }
 
+    public static Specification<JobApplication> hasApplicationTypes(List<ApplicationType> applicationTypes) {
+        return (root, query, criteriaBuilder) -> {
+            if (applicationTypes == null || applicationTypes.isEmpty()) {
+                return criteriaBuilder.conjunction();
+            }
+
+            return root.get("applicationType").in(applicationTypes);
+        };
+    }
+
     public static Specification<JobApplication> hasFavorite(Boolean isFavorite) {
         return (root, query, criteriaBuilder) -> {
             if (isFavorite == null) {

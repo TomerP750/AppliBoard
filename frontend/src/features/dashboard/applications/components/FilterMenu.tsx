@@ -6,6 +6,7 @@ import { Switch } from "../../../../shared/ui/Switch";
 import { toTitleCase } from "../../../../shared/util/toTitleCase";
 import type { ApplicationsSort } from "../api/jobApplicationService";
 import { useStatusCounts } from "../hooks/useStatusCounts";
+import { ApplicationType, applicationTypeLabels } from "../models/ApplicationType";
 import { Position } from "../models/Position";
 import { Status } from "../models/Status";
 
@@ -79,6 +80,7 @@ interface FilterMenuProps {
     showStaleOnly: boolean;
     selectedStatuses: Status[];
     selectedPositions: Position[];
+    selectedApplicationTypes: ApplicationType[];
     selectedSort: ApplicationsSort;
     activeFilterCount: number;
     /** Undefined while the filtered list is loading. */
@@ -87,6 +89,7 @@ interface FilterMenuProps {
     onShowStaleOnlyChange: (checked: boolean) => void;
     onToggleStatus: (status: Status) => void;
     onTogglePosition: (position: Position) => void;
+    onToggleApplicationType: (applicationType: ApplicationType) => void;
     onSortChange: (sort: ApplicationsSort) => void;
     onResetFilters: () => void;
     onClose: () => void;
@@ -97,6 +100,7 @@ export function FilterMenu({
     showStaleOnly,
     selectedStatuses,
     selectedPositions,
+    selectedApplicationTypes,
     selectedSort,
     activeFilterCount,
     resultCount,
@@ -104,6 +108,7 @@ export function FilterMenu({
     onShowStaleOnlyChange,
     onToggleStatus,
     onTogglePosition,
+    onToggleApplicationType,
     onSortChange,
     onResetFilters,
     onClose,
@@ -210,6 +215,27 @@ export function FilterMenu({
                                     onClick={() => onTogglePosition(position)}
                                 >
                                     {toTitleCase(position)}
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+
+                <div>
+                    <p className={sectionLabelClassName}>Application type</p>
+                    <div className="flex flex-wrap gap-2">
+                        {Object.values(ApplicationType).map((applicationType) => {
+                            const isSelected = selectedApplicationTypes.includes(applicationType);
+
+                            return (
+                                <button
+                                    key={applicationType}
+                                    type="button"
+                                    aria-pressed={isSelected}
+                                    className={getChipClassName(isSelected)}
+                                    onClick={() => onToggleApplicationType(applicationType)}
+                                >
+                                    {applicationTypeLabels[applicationType]}
                                 </button>
                             );
                         })}

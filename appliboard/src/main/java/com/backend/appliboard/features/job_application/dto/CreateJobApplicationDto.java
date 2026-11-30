@@ -1,5 +1,6 @@
 package com.backend.appliboard.features.job_application.dto;
 
+import com.backend.appliboard.features.job_application.ApplicationType;
 import com.backend.appliboard.features.job_application.Position;
 import com.backend.appliboard.features.job_application.Status;
 import jakarta.validation.constraints.NotBlank;
@@ -20,6 +21,9 @@ public record CreateJobApplicationDto(
 
         @NotNull(message = "Position is required")
         Position position,
+
+        @NotNull(message = "Application type is required")
+        ApplicationType applicationType,
 
         @Size(max = 500)
         String note
