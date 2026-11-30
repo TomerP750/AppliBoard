@@ -20,7 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Runs the auth and session flows against real MySQL and Redis, so the Lua scripts in {@code RefreshTokenStore},
+ * Runs the auth and session flows against real PostgreSQL and Redis, so the Lua scripts in {@code RefreshTokenStore},
  * the refresh cookie, the security filter chain and the after-commit listeners are tested for real,
  * which the mocked unit tests can't do.
  */

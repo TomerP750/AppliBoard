@@ -7,10 +7,10 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.mysql.MySQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
- * Base class for integration tests: starts the whole Spring app against real MySQL and Redis running in Docker.
+ * Base class for integration tests: starts the whole Spring app against real PostgreSQL and Redis running in Docker.
  * <p>
  * The containers start once, in the static block, and are shared by every test class that extends this one.
  * They are not managed with {@code @Testcontainers}/{@code @Container}: that would stop them after each class,
@@ -33,13 +33,13 @@ import org.testcontainers.mysql.MySQLContainer;
 public abstract class IntegrationTestBase {
 
     @ServiceConnection
-    static final MySQLContainer MYSQL = new MySQLContainer("mysql:8.4");
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18");
 
     @ServiceConnection(name = "redis")
     static final GenericContainer<?> REDIS = new GenericContainer<>("redis:8.8.3-alpine").withExposedPorts(6379);
 
     static {
-        MYSQL.start();
+        POSTGRES.start();
         REDIS.start();
     }
 
