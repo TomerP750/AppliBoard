@@ -4,10 +4,14 @@ import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.options.AriaRole;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 /**
  * End-to-end tests for the auth flows, driven through a real browser with Playwright.
@@ -17,6 +21,9 @@ import org.junit.jupiter.api.BeforeEach;
  * Requires the frontend and backend to be running.
  */
 class AuthE2ETest {
+
+    /** The Vite dev server's default address. */
+    private static final String FRONTEND_URL = "http://localhost:5173";
 
     private static Playwright playwright;
     private static Browser browser;
@@ -44,5 +51,13 @@ class AuthE2ETest {
     @AfterEach
     void closePage() {
         context.close();
+    }
+
+    @Test
+    void loginPageShowsWelcomeHeading() {
+        page.navigate(FRONTEND_URL + "/auth/login");
+
+        assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Welcome back")))
+                .isVisible();
     }
 }
