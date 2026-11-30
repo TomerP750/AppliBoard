@@ -1,11 +1,13 @@
 ---
 name: code-reviewer
-description: Self-review AppliBoard code changes for readability, naming, maintainability, modularity, correctness and edge cases, fix what falls short, and report the result. Use after every code change (backend or frontend) before telling the user the work is done, or when asked to "review", "code review" or "check the code quality".
+description: Checklist and fix-and-report steps for reviewing AppliBoard code changes (readability, naming, maintainability, modularity, correctness, edge cases). After a code change, the `code-reviewer` agent reviews against sections 1–2 and the main session fixes and reports with sections 3–4. Use directly as a self-review only when the agent can't be run, or when asked to "review", "code review" or "check the code quality".
 ---
 
 # Code reviewer
 
 Review the code you just wrote or changed, as a strict senior reviewer would, fix what you find, then report.
+
+**Who uses which part:** after a code change, the `code-reviewer` agent (`.claude/agents/code-reviewer.md`) does sections 1–2 with a fresh context and reports findings. The main session then does sections 3–4: fix the findings and report. Run all four sections yourself only when the agent can't be run, and say so in the report.
 
 **Scope:** only the files changed in the current task, and only the lines you touched plus what they directly affect. Don't review or refactor untouched code; mention bigger issues you notice there instead (see "How to work" in `CLAUDE.md`).
 

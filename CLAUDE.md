@@ -25,7 +25,11 @@ These are also enforced in `.claude/settings.json`.
 - Stay in scope: change only what the request needs. Mention unrelated issues instead of fixing them.
 - Follow existing patterns in neighboring code before inventing new ones.
 - If a request is ambiguous or has several reasonable designs, ask before writing a lot of code.
-- **After every code change, run the `code-reviewer` skill** on the changed files before you report. It checks naming, readability, maintainability, modularity, correctness and edge cases, and you fix what it finds. For frontend UI changes, also run `ui-validator`.
+- **After every code change, get an independent review before you report:**
+  1. Run the `code-reviewer` **agent** (`.claude/agents/code-reviewer.md`). Brief it with the goal of the change in one or two sentences and the list of changed files, without your reasoning, so it reviews with a fresh context.
+  2. Fix its findings and report, following sections 3 and 4 of the `code-reviewer` skill. Say which findings you fixed, which you left and why.
+  3. If the agent can't be run, review with the `code-reviewer` skill yourself and say so in the report.
+  For frontend UI changes, also run `ui-validator`.
 - Report honestly: what changed, what was checked, and what was not verified.
 
 ## Commit suggestion (end of every answer that changed files)
