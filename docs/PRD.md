@@ -49,7 +49,7 @@ Job seekers apply to many positions across many sites and quickly lose track of 
 - **Security:** users may access only their own resources; no secrets in code or logs; validate all input on the server. Expired or missing logins return `401`; login errors don't reveal which emails are registered; session storage fails closed when Redis is down.
 - **Reliability:** scheduled jobs must not send the same reminder twice, and one failing item must not stop the rest of the run.
 - **Performance:** list endpoints are paginated; no unbounded queries.
-- **Accessibility:** WCAG AA contrast, keyboard support, labeled controls (see `frontend/AGENTS.md`).
+- **Accessibility:** WCAG AA contrast, keyboard support, labeled controls (see `.claude/rules/frontend.md`).
 - **Maintainability:** feature-based modules, interface + implementation services, DTOs and mappers at the API boundary, global exception handling.
 
 ## Architecture

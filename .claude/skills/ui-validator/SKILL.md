@@ -52,7 +52,7 @@ Use Grep over the scoped files with these patterns:
 | C5 | Missing dark counterpart | `bg-white`, `bg-zinc-50`, `text-zinc-[6-9]00`, `border-zinc-200`, `border-black/` | Each needs a matching `dark:` class on the same element. |
 | C6 | Repeated arbitrary surface | `dark:bg-\[#` | Use `dark:bg-dark-surface` for `#0d111d`. Any other repeated arbitrary value means a missing token: propose adding it to `@theme` instead of copying it. |
 | C7 | Semantic colors | `red-\|rose-\|amber-\|yellow-\|green-` | Reserve red/rose for destructive and error states, amber/yellow for warnings, green/emerald for success. Always pair with text or an icon, never color alone. |
-| C8 | Gradient titles | `bg-clip-text` | Only on prominent titles, with `forced-colors:bg-none forced-colors:text-[CanvasText]` and checked in both themes (see `frontend/AGENTS.md`). |
+| C8 | Gradient titles | `bg-clip-text` | Only on prominent titles, with `forced-colors:bg-none forced-colors:text-[CanvasText]` and checked in both themes (see "Gradient titles" in `.claude/rules/frontend.md`). |
 | C9 | Focus visibility | `focus:outline-none` | Must come with a visible `focus:ring-*` or `focus-visible:ring-*`. |
 
 Then read the changed components themselves for the React checks in `.claude/rules/react.md`:

@@ -90,7 +90,7 @@ Conventions:
 - **Components:** named exports (`export function ApplicationCard`), explicit props interface. Reuse `shared/ui/` (`Button`, `Input`, `Modal`, `Badge`, `Pagination`, `SearchInput`, ...) before writing new primitives. CRUD dialogs go in `components/crud_modals/` (`CreateModal`, `UpdateModal`, `DeleteModal`), like `applications`.
 - **Routing:** add a `lazy(() => import(...))` import and a `<Route>` wrapped in `<SuspenseWrapper>` in `src/layout/Routing.tsx`, inside the protected `/dashboard` route for dashboard features.
 - **Navigation:** if it needs a sidebar entry, add it to `features/dashboard/layout/sidebar/navItems.ts`.
-- **Styling:** theme tokens from `src/index.css`, light and dark mode, following `frontend/AGENTS.md`.
+- **Styling:** theme tokens from `src/index.css`, light and dark mode, following `.claude/rules/frontend.md`.
 
 ## 3. Wire the two sides together
 

@@ -26,7 +26,7 @@ Don't create an interface or abstraction for something that has one implementati
 - Names say what something is or does in the domain: `staleApplications`, `markNotificationAsRead`, `findApplicationsNotUpdatedSince`, `CvUploadCard`. Avoid `data`, `item`, `obj`, `tmp`, `handle`, `process`, `doStuff`, `util`.
 - Functions and methods are verbs (`calculateResponseRate`, `sendStaleReminder`). Booleans read as questions (`isStale`, `hasUnread`, `canSubmit`). Collections are plural.
 - No abbreviations unless they are standard (`id`, `dto`, `url`, `cv`). `jobApplication` instead of `ja` in new code.
-- Java: `PascalCase` classes, `camelCase` methods and fields, `UPPER_SNAKE_CASE` constants. TypeScript: see `frontend/AGENTS.md` (components `PascalCase`, hooks `useXxx`, handlers `handleXxx`/`onXxx`).
+- Java: `PascalCase` classes, `camelCase` methods and fields, `UPPER_SNAKE_CASE` constants. TypeScript: see "Naming" in `.claude/rules/frontend.md` (components `PascalCase`, hooks `useXxx`, handlers `handleXxx`/`onXxx`).
 - Name a value by its meaning and units: `accessExpirationMs`, `maxFileSizeBytes`, not `time` or `size`.
 
 ## Small functions
