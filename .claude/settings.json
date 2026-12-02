@@ -1,5 +1,10 @@
 {
   "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep"
+    ],
     "ask": [
       "Bash",
       "PowerShell",
@@ -36,7 +41,21 @@
       "PowerShell(gh workflow run *)",
       "PowerShell(gh pr merge *)",
       "Read(**/.env)",
-      "Read(**/.env.*)"
+      "Read(**/.env.*)",
+      "Read(**/*.env)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/*.p12)",
+      "Read(**/*.pfx)",
+      "Read(**/*.jks)",
+      "Read(**/*.keystore)",
+      "Read(**/id_rsa*)",
+      "Read(**/id_ed25519*)",
+      "Read(**/*secret*)",
+      "Read(**/*credentials*)",
+      "Read(**/.aws/**)",
+      "Read(**/.ssh/**)",
+      "Read(**/.claude/settings.local.json)"
     ]
   }
 }
