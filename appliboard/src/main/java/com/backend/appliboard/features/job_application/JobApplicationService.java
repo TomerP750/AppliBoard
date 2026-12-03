@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -70,7 +71,7 @@ public class JobApplicationService implements IJobApplicationService {
                 .city(dto.city())
                 .isFavorite(false)
                 .position(dto.position())
-                .applicationType(dto.applicationType())
+                .applicationType(Objects.requireNonNullElse(dto.applicationType(), ApplicationType.DEFAULT))
                 .note(dto.note())
                 .user(user)
                 .build();

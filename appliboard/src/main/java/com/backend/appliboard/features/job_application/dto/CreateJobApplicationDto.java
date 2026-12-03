@@ -22,7 +22,7 @@ public record CreateJobApplicationDto(
         @NotNull(message = "Position is required")
         Position position,
 
-        @NotNull(message = "Application type is required")
+        // Optional so clients that don't send it yet still work; the service falls back to ApplicationType.DEFAULT.
         ApplicationType applicationType,
 
         @Size(max = 500)

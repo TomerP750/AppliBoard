@@ -43,11 +43,13 @@ public class JobApplication {
     @Enumerated(EnumType.STRING)
     private Position position;
 
-    // The column default backfills rows that existed before this column was added.
+    // ddl-auto=update applies NOT NULL and the default only when it first creates the column; an existing
+    // nullable column needs a manual backfill and ALTER. Keep the literal in sync with ApplicationType.DEFAULT.
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     @ColumnDefault("'REGULAR'")
     @Builder.Default
-    private ApplicationType applicationType = ApplicationType.REGULAR;
+    private ApplicationType applicationType = ApplicationType.DEFAULT;
 
     private Boolean isFavorite;
 

@@ -1,7 +1,7 @@
 import { useSearchParams } from "react-router-dom";
-import type { ApplicationType } from "../models/ApplicationType";
-import type { Position } from "../models/Position";
-import type { Status } from "../models/Status";
+import { ApplicationType } from "../models/ApplicationType";
+import { Position } from "../models/Position";
+import { Status } from "../models/Status";
 import { getSearchParamNumber } from "../utils/getSearchParamNumber";
 import type { AllJobApplicationsParams, ApplicationsSort } from "../api/jobApplicationService";
 
@@ -12,6 +12,14 @@ const APPLICATIONS_SORTS: ApplicationsSort[] = ["newest", "oldest", "least-recen
 
 function toApplicationsSort(sortParam: string | null): ApplicationsSort {
     return APPLICATIONS_SORTS.find((sort) => sort === sortParam) ?? DEFAULT_APPLICATIONS_SORT;
+}
+
+/** Keeps only known enum values from a repeated URL param, once each, so a stale or mistyped link can't break the list request. */
+function toKnownValues<T extends string>(paramValues: string[], knownValues: Record<string, T>): T[] {
+    const allowedValues: string[] = Object.values(knownValues);
+    const uniqueParamValues = [...new Set(paramValues)];
+
+    return uniqueParamValues.filter((paramValue): paramValue is T => allowedValues.includes(paramValue));
 }
 
 const DEFAULT_APPLICATIONS_PAGE = 0;
@@ -25,9 +33,9 @@ export function useApplicationsFilters() {
     const requestedName = searchParams.get("name") ?? "";
     const showFavoritesOnly = searchParams.get("favorites") === "true";
     const showStaleOnly = searchParams.get("stale") === "true";
-    const requestedStatuses = searchParams.getAll("statuses") as Status[];
-    const requestedPositions = searchParams.getAll("positions") as Position[];
-    const requestedApplicationTypes = searchParams.getAll("applicationTypes") as ApplicationType[];
+    const requestedStatuses = toKnownValues(searchParams.getAll("statuses"), Status);
+    const requestedPositions = toKnownValues(searchParams.getAll("positions"), Position);
+    const requestedApplicationTypes = toKnownValues(searchParams.getAll("applicationTypes"), ApplicationType);
     const requestedSort = toApplicationsSort(searchParams.get("sort"));
 
     /** Filters that narrow the list; sorting doesn't count. */
@@ -155,14 +163,16 @@ export function useApplicationsFilters() {
     };
 
     /** Adds or removes one value of a multi-select filter like "statuses" and goes back to the first page. */
-    const toggleMultiSelectFilter = <T extends string>(paramName: MultiSelectFilterParam, selectedValues: T[], value: T) => {
+    const toggleMultiSelectFilter = (paramName: MultiSelectFilterParam, selectedValues: readonly string[], value: string) => {
         const nextSearchParams = new URLSearchParams(searchParams);
-        const nextValues = selectedValues.includes(value)
-            ? selectedValues.filter((selectedValue) => selectedValue !== value)
-            : [...selectedValues, value];
 
-        nextSearchParams.delete(paramName);
-        nextValues.forEach((selectedValue) => nextSearchParams.append(paramName, selectedValue));
+        if (selectedValues.includes(value)) {
+            // Removes every copy of this value and leaves the param's other values alone.
+            nextSearchParams.delete(paramName, value);
+        } else {
+            nextSearchParams.append(paramName, value);
+        }
+
         nextSearchParams.set("page", String(DEFAULT_APPLICATIONS_PAGE));
         nextSearchParams.set("size", String(requestedPageSize));
         setSearchParams(nextSearchParams);

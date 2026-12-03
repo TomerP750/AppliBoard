@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import type { CreateJobApplicationDto } from "../../models/CreateJobApplicationDto";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import jobApplicationService from "../../api/jobApplicationService";
-import { ApplicationType, applicationTypeLabels } from "../../models/ApplicationType";
+import { ApplicationType, DEFAULT_APPLICATION_TYPE, applicationTypeLabels } from "../../models/ApplicationType";
 import { Position } from "../../models/Position";
 import { Status } from "../../models/Status";
 import { toast } from "react-toastify";
@@ -141,7 +141,7 @@ export function CreateModal({ isOpen, onClose }: CreateModalProps) {
                             Application Type
                         </span>
                         <select
-                            defaultValue={ApplicationType.REGULAR}
+                            defaultValue={DEFAULT_APPLICATION_TYPE}
                             {...register("applicationType", { required: "Application type is required" })}
                             className={getSelectClassName(Boolean(errors.applicationType))}
                         >

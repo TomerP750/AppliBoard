@@ -8,7 +8,7 @@ import { Modal } from "../../../../../shared/ui/Modal";
 import { toTitleCase } from "../../../../../shared/util/toTitleCase";
 import jobApplicationService from "../../api/jobApplicationService";
 import type { JobApplicationDto } from "../../models/JobApplicationDto";
-import { ApplicationType, applicationTypeLabels } from "../../models/ApplicationType";
+import { ApplicationType, applicationTypeLabels, toKnownApplicationType } from "../../models/ApplicationType";
 import { Position } from "../../models/Position";
 import { Status } from "../../models/Status";
 import type { UpdateJobApplicationDto } from "../../models/UpdateJobApplicationDto";
@@ -36,7 +36,7 @@ function toUpdateFormValues(application: JobApplicationDto): UpdateJobApplicatio
         city: application.city,
         status: application.status,
         position: application.position,
-        applicationType: application.applicationType,
+        applicationType: toKnownApplicationType(application.applicationType),
         note: application.note,
     };
 }

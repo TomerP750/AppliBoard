@@ -187,6 +187,19 @@ public class JobApplicationServiceTest {
     }
 
     @Test
+    public void createJobApplication_ShouldUseDefaultApplicationType_WhenTypeIsMissing() throws NotFoundException {
+        CreateJobApplicationDto dto = new CreateJobApplicationDto(
+                "ApplicationTest", "Test", Status.IN_PROGRESS, Position.FULLSTACK, null, "Created note");
+        when(userService.fetchUserEntity(USER_ID)).thenReturn(user);
+
+        jobApplicationService.createJobApplication(USER_ID, dto);
+
+        ArgumentCaptor<JobApplication> savedApplicationCaptor = ArgumentCaptor.forClass(JobApplication.class);
+        verify(jobApplicationRepository).save(savedApplicationCaptor.capture());
+        assertEquals(ApplicationType.REGULAR, savedApplicationCaptor.getValue().getApplicationType());
+    }
+
+    @Test
     public void createJobApplication_ShouldThrowNotFoundException_WhenUserDoesNotExist() throws NotFoundException {
         when(userService.fetchUserEntity(USER_ID)).thenThrow(new NotFoundException("User not found"));
 
