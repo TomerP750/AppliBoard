@@ -7,7 +7,7 @@ description: Checklist and fix-and-report steps for reviewing AppliBoard code ch
 
 Review the code you just wrote or changed, as a strict senior reviewer would, fix what you find, then report.
 
-**Who uses which part:** after a code change, the `code-reviewer` agent (`.claude/agents/code-reviewer.md`) does sections 1–2 with a fresh context and reports findings. The main session then does sections 3–4: fix the findings and report. Run all four sections yourself only when the agent can't be run, and say so in the report.
+**Who uses which part:** after a code change, the `code-reviewer` agent (`.claude/agents/code-reviewer.md`) does sections 1–2 with a fresh context and reports findings. For app-code changes the `bug-hunter` agent (`.claude/agents/bug-hunter.md`) also hunts edge cases and wasted work, unless skipped per "How to work" in `CLAUDE.md`. The main session then does sections 3–4 for both agents' findings: verify them, fix the verified ones and report. Run all four sections yourself only when the agent can't be run, and say so in the report.
 
 **Scope:** only the files changed in the current task, and only the lines you touched plus what they directly affect. Don't review or refactor untouched code; mention bigger issues you notice there instead (see "How to work" in `CLAUDE.md`).
 
@@ -91,7 +91,8 @@ When an edge case isn't handled:
 
 ## 3. Fix, then re-check
 
-- Fix every finding that is inside the scope of the current task, then re-read the changed code once more.
+- Verify each agent finding before acting on it: open the `file:line`, then re-trace its scenario yourself (for bugs) or check the cited rule (for naming, readability and structure findings). Reviewers can be wrong. Don't fix a finding you can't reproduce from the code; list it under **Left as is** as "not reproduced".
+- Fix every verified finding that is inside the scope of the current task, then re-read the changed code once more.
 - Don't fix findings that would mean changing unrelated code, adding dependencies, or a large redesign. List them for the user instead.
 - When two reasonable designs exist and the choice is the user's, ask instead of picking silently.
 
@@ -101,7 +102,8 @@ Add a short **Code review** section to the final answer:
 
 - **Fixed:** what the review changed, one line each.
 - **Edge cases:** the ones that mattered for this change and how each is handled, one line each.
-- **Left as is:** findings you didn't fix, with `file:line` and why (out of scope, needs a decision, on purpose).
+- **Left as is:** findings you didn't fix, with `file:line` and why (out of scope, needs a decision, on purpose, not reproduced).
+- **Bug-hunter skipped:** only if it was, with the reason.
 - **Not verified:** what reading code can't prove: it compiled, tests pass, lint is clean, the app behaves correctly at runtime. Name the checks that could be run (`CLAUDE.md` → Commands) and let the user decide.
 
 Keep it short. If everything passed, say so in one line instead of listing every check.

@@ -5,7 +5,11 @@ description: Validate frontend UI code against AppliBoard's theme colors in fron
 
 # UI validator
 
-Review frontend changes against the theme and report the results. This is a read-only review: use the Read and Grep tools only, run no shell commands, builds, lint or dev servers, and don't edit files unless the user asks for fixes.
+Review frontend changes against the theme, then fix or report the results depending on how the skill was started. Check with the Read and Grep tools only, and run no shell commands, builds, lint or dev servers.
+
+- **As part of a change** (the default: started from `CLAUDE.md`, `frontend.md`, `new-feature` or `api-integration` after a UI change): fix every finding inside the scope of the change, re-check the fixed lines, then report. Findings outside the change's scope are reported, not fixed.
+- **Standalone check** (only when the user asks to validate or check the UI on its own): read-only. Report the findings and edit nothing unless the user asks for fixes.
+- A request to "validate" in the same task as the change counts as part of the change, unless the user says not to edit.
 
 **Scope:** the files changed in the current task. If none are named, ask which files or feature to check. Run the whole-codebase scan only when the user asks for it.
 
@@ -51,7 +55,7 @@ Use Grep over the scoped files with these patterns:
 | C4 | Low-contrast brand text | `text-brand-(secondary\|accent)` without a `dark:` prefix; `text-brand-primary` with `text-xs`/`text-sm` | Apply the table in §2. |
 | C5 | Missing dark counterpart | `bg-white`, `bg-zinc-50`, `text-zinc-[6-9]00`, `border-zinc-200`, `border-black/` | Each needs a matching `dark:` class on the same element. |
 | C6 | Repeated arbitrary surface | `dark:bg-\[#` | Use `dark:bg-dark-surface` for `#0d111d`. Any other repeated arbitrary value means a missing token: propose adding it to `@theme` instead of copying it. |
-| C7 | Semantic colors | `red-\|rose-\|amber-\|yellow-\|green-` | Reserve red/rose for destructive and error states, amber/yellow for warnings, green/emerald for success. Always pair with text or an icon, never color alone. |
+| C7 | Semantic colors | `red-\|rose-\|amber-\|yellow-\|green-` | Reserve red/rose for destructive and error states, amber/yellow for warnings, green for success. Emerald is a brand accent and also the success color: flag it only on a metric or state with a negative meaning. Always pair with text or an icon, never color alone. |
 | C8 | Gradient titles | `bg-clip-text` | Only on prominent titles, with `forced-colors:bg-none forced-colors:text-[CanvasText]` and checked in both themes (see "Gradient titles" in `.claude/rules/frontend.md`). |
 | C9 | Focus visibility | `focus:outline-none` | Must come with a visible `focus:ring-*` or `focus-visible:ring-*`. |
 
@@ -66,7 +70,7 @@ Then read the changed components themselves for the React checks in `.claude/rul
 
 ## 4. Report
 
-For each check, report **Pass**, **Needs work** (with `file:line` and a concrete fix) or **Not checked** (with the reason). Group findings by severity:
+For each check, report **Pass**, **Fixed** (with `file:line` and what changed; only as part of a change), **Needs work** (findings left unfixed: `file:line`, a concrete fix, and why it wasn't fixed) or **Not checked** (with the reason). Group findings by severity:
 
 1. **Blocking:** contrast failures on text, missing dark mode, color as the only signal.
 2. **Theme drift:** hard-coded or off-brand colors, raw shades where a token exists, repeated arbitrary values.

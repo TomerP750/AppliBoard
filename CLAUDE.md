@@ -13,11 +13,11 @@ In particular, unless I ask in the current chat:
 - **Do not install anything.** No new or upgraded dependencies (`npm`, `pom.xml`, global tools, Docker images). Propose it and wait.
 - **Do not run tests or builds.** When you finish, say which checks *could* be run and let me decide.
 - Do not commit, push, merge or open PRs. Never commit to `main`; never force-push.
-- Do not run Docker or trigger or edit CI workflows.
+- Do not run Docker or trigger CI workflows. Editing workflows in `.github/workflows/` counts as a code edit (no approval needed), but every workflow stays manual-only (`on: workflow_dispatch`): never add `push`, `pull_request`, `schedule` or any other automatic trigger unless I ask.
 - Do not delete files or data (DB rows, tables, collections).
 - Never read, print, log, commit or hardcode secrets (`.env`, JWT secret, DB passwords, API keys).
 
-These are also enforced in `.claude/settings.json`.
+Some of these are also enforced in `.claude/settings.json`; follow all of them regardless.
 
 ## How to work
 
@@ -26,10 +26,12 @@ These are also enforced in `.claude/settings.json`.
 - Follow existing patterns in neighboring code before inventing new ones.
 - If a request is ambiguous or has several reasonable designs, ask before writing a lot of code.
 - **After every code change, get an independent review before you report:**
+  0. For frontend UI changes, first run the `ui-validator` **skill** and apply its in-scope fixes, so the review below also covers them.
   1. Run the `code-reviewer` **agent** (`.claude/agents/code-reviewer.md`). Brief it with the goal of the change in one or two sentences and the list of changed files, without your reasoning, so it reviews with a fresh context.
-  2. Fix its findings and report, following sections 3 and 4 of the `code-reviewer` skill. Say which findings you fixed, which you left and why.
-  3. If the agent can't be run, review with the `code-reviewer` skill yourself and say so in the report.
-  For frontend UI changes, also run `ui-validator`.
+     - For any change to app code (`appliboard/src/main`, `frontend/src`), including refactors, also run the `bug-hunter` **agent** (`.claude/agents/bug-hunter.md`) in parallel with the same brief.
+     - Skip the bug-hunter only when the change can't alter behavior: docs, config, tests, renames, copy text or pure styling. Say in the report when and why you skipped it.
+  2. Merge duplicate findings from both agents, verify each one, fix the verified ones and report, following sections 3 and 4 of the `code-reviewer` skill. Say which findings you fixed, which you left and why.
+  3. If an agent can't be run, do its part yourself and say so in the report: the `code-reviewer` skill for the code-reviewer, the hunt steps and wasted-work checks in `.claude/agents/bug-hunter.md` for the bug-hunter.
 - Report honestly: what changed, what was checked, and what was not verified.
 
 ## Commit suggestion (end of every answer that changed files)

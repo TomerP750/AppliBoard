@@ -61,7 +61,8 @@ Gradient text is only for a prominent page or hero title, never for body text, l
 
 Aim for a design with personality, not a grey wireframe, and not the generic "AI template" look either.
 
-- **Use color with meaning.** Give each metric, status or section its own accent (indigo, sky, emerald, amber, rose) and use it consistently: a tinted icon tile (`bg-<color>-500/10` + `text-<color>-600`, lighter shades in dark mode), a colored pill, a thin progress bar. Status colors keep their meaning (emerald success, amber warning, rose danger).
+- **Use color with meaning.** Pick metric and section accents from the brand hues (indigo, sky, emerald) and use them consistently: a tinted icon tile (`bg-brand-primary/10` + `text-brand-primary-strong`, or `bg-brand-secondary/10` / `bg-brand-accent/10` with `text-sky-700` / `text-emerald-700`, lighter shades in dark mode), a colored pill, a thin progress bar. With more than three metrics, reuse a hue or use a neutral zinc tile.
+- **Status colors keep their meaning:** emerald success, amber warning, rose danger. Never use amber or rose as a metric or section accent, because users read them as a warning or an error. Emerald is both a brand accent and the success color, so don't use it as the accent of a metric with a negative meaning (such as rejections).
 - **One hero moment per page.** A page may have one bold element, such as a brand-gradient banner (`from-brand-primary-strong` to `indigo-700`) with white text. Everything else stays calm, so the hero stands out.
 - **Decoration must carry information.** Prefer a mini chart, a progress bar, a count or a status over pure ornament.
 - **Avoid the generic AI look:** blurred glow blobs, giant faded watermark icons, glassmorphism everywhere, rainbow gradients, gradient text on everything, and cards that scale up on hover. Hover shows itself with border, background or shadow changes instead.

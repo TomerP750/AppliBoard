@@ -7,7 +7,7 @@ description: Write thorough, non-repetitive JUnit 5 + Mockito tests for the Appl
 
 Write tests that cover every behavior of the code under test without repeating setup, data or assertions. The reference to copy is `appliboard/src/test/java/com/backend/appliboard/JobApplicationServiceTest.java`: fixed constants, `@BeforeEach` builders, parameterized ownership checks, `ArgumentCaptor`, assertion and DTO factory helpers.
 
-Only write test code. **Don't run tests, builds or Maven** unless the user asks, and don't add dependencies to `pom.xml`. Don't change production code to make it testable without asking. If something can't be tested cleanly, say why and suggest the change.
+Only write test code (plus the CI test list in `.github/workflows/ci.yml`, see §6). **Don't run tests, builds or Maven** unless the user asks, and don't add dependencies to `pom.xml`. Don't change production code to make it testable without asking. If something can't be tested cleanly, say why and suggest the change.
 
 ## 0. Before writing
 
@@ -75,15 +75,42 @@ Then cross-check: every `if`, `else`, `throw`, early `return` and `catch` in the
 - **Time:** code that uses `Instant.now()` (mapper `isStale`, `RefreshTokenService`, `StaleApplicationReminderService`) is tested with values far from the boundary (`now ± days`), or by capturing the computed cutoff and asserting it falls in a range. Suggest injecting a `Clock` if exact-boundary tests matter.
 - No `Thread.sleep`, no real network, files or DB, and no order dependence between tests.
 
-## 5. Finish
+## 5. Mutation check (on paper)
+
+A test is only good if it fails when the code is wrong. After writing the tests, break the class under test in your head and check that some test would catch each break. Don't edit production code or run anything to do this.
+
+1. For each public method and the private helpers it calls, list the mutations that apply:
+
+   | Mutation | Example |
+   | --- | --- |
+   | Boundary | `<` ↔ `<=`, `>` ↔ `>=`, `14` → `13` or `15` days at a time window edge (test it through `StaleApplicationPolicy.isStale(updatedAt, now)`, which takes `now` as a parameter) |
+   | Negated condition | `dto.isFavorite() != null` → `== null` in a partial update, an ownership `equals` inverted |
+   | Removed guard | the ownership check, a `null`/blank check, or a validation `throw` deleted |
+   | Removed side effect | the `save`, `deleteById`, `activityService.createActivity`, notification or email call deleted |
+   | Wrong value | a different `ActivityType` or enum, a field not copied in a mapper or partial update, a field set from the wrong source |
+   | Wrong return | `null`, an empty list or page, or the input returned instead of the result |
+   | Swallowed error | a `catch` that rethrows changed to one that ignores, or the reverse |
+
+2. For each mutation, name the test that would fail and the assertion that fails. A test that only checks "no exception was thrown" or `verify(repo).save(any())` doesn't count.
+3. A mutation that no test would catch is a missing or weak test. Add or tighten the test (exact values, `ArgumentCaptor`, `never()`), then re-check.
+4. Some mutations can't be caught with the test types this skill allows. Don't force a test or break §1 or §4 for them; list them in the report as "uncaught, needs X":
+   - edges of code that calls `Instant.now()` itself → needs an injected `Clock`,
+   - the contents of a `Specification` (matched with `any()`) → needs a repository test with a database,
+   - JPQL `@Query` logic → needs H2 or Testcontainers.
+5. Skip mutations that can't change behavior, such as logging or a message the API never returns.
+
+This is reasoning, not proof. Say so in the report. A real run needs a mutation tool like PIT, which isn't installed (adding it is a `pom.xml` change that needs the user's approval).
+
+## 6. Finish
 
 1. Re-read the test file against §2 and §3. Remove any duplicated setup or assertion that slipped in.
 2. Report:
    - the behaviors covered (a short checklist per method),
+   - the mutation check: mutations that no test caught at first and the tests added for them, plus any left uncaught and why,
    - branches or classes **not** covered and why (JPQL queries, `@SpringBootTest` needs, untestable `Instant.now()` edges),
    - any fixture added to `support/TestFixtures.java`,
    - production code smells found while testing (large methods, hidden `new`, static time), as suggestions only.
-3. CI runs only the classes listed in `.github/workflows/ci.yml` (`-Dtest=UserServiceTest,JobApplicationServiceTest`). Tell the user which new test classes would need to be added there. Don't edit the workflow without approval.
+3. CI runs only the classes listed in `.github/workflows/ci.yml` (`-Dtest=UserServiceTest,JobApplicationServiceTest`). Tell the user which new test classes would need to be added there. You may add them to the `-Dtest` list, but keep the workflow manual-only (`on: workflow_dispatch`), as `CLAUDE.md` requires.
 4. Say which command would run the tests, for example:
    `cd appliboard; ./mvnw test -Dtest=<NewTestClass>`
    Run it only if the user asks.
