@@ -16,10 +16,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -72,6 +70,21 @@ public class RefreshTokenStore {
             redis.call('SET', KEYS[1], userId .. ':' .. ARGV[2], 'KEEPTTL')
             return userId
             """, String.class);
+
+    /**
+     * KEYS: user sessions. ARGV: family key prefix. Deletes the set and every family in it in one step, so a family
+     * created at the same time is either revoked or added to a fresh set, never left alive and untracked. This
+     * orders the Redis calls only: it does not stop a login that checked the old password before the change
+     * committed. Builds the family keys itself, so it needs a single Redis node, not Redis Cluster.
+     */
+    private static final RedisScript<Long> REVOKE_ALL_SCRIPT = RedisScript.of("""
+            local familyIds = redis.call('SMEMBERS', KEYS[1])
+            for _, familyId in ipairs(familyIds) do
+                redis.call('DEL', ARGV[1] .. familyId)
+            end
+            redis.call('DEL', KEYS[1])
+            return #familyIds
+            """, Long.class);
 
     private final StringRedisTemplate redisTemplate;
     private final Duration refreshTokenTtl;
@@ -142,16 +155,7 @@ public class RefreshTokenStore {
      * Ends every session of the user, for example after a password change.
      */
     public void revokeAllRefreshTokens(UUID userId) {
-        String userSessionsKey = userSessionsKey(userId);
-        Set<String> familyIds = redisTemplate.opsForSet().members(userSessionsKey);
-
-        List<String> keysToDelete = new ArrayList<>();
-        keysToDelete.add(userSessionsKey);
-        if (familyIds != null) {
-            familyIds.forEach(familyId -> keysToDelete.add(refreshTokenFamilyKey(familyId)));
-        }
-
-        redisTemplate.delete(keysToDelete);
+        redisTemplate.execute(REVOKE_ALL_SCRIPT, List.of(userSessionsKey(userId)), FAMILY_KEY_PREFIX);
     }
 
     /**

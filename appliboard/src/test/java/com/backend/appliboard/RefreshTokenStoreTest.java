@@ -22,9 +22,7 @@ import org.springframework.data.redis.core.script.RedisScript;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Base64;
-import java.util.Collection;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -48,7 +46,8 @@ public class RefreshTokenStoreTest {
     private static final String FAMILY_ID = "22222222-2222-2222-2222-222222222222";
     private static final String SECRET = "current-secret";
     private static final String REFRESH_TOKEN = FAMILY_ID + "." + SECRET;
-    private static final String FAMILY_KEY = "appliboard::refresh::" + FAMILY_ID;
+    private static final String FAMILY_KEY_PREFIX = "appliboard::refresh::";
+    private static final String FAMILY_KEY = FAMILY_KEY_PREFIX + FAMILY_ID;
     private static final String USER_SESSIONS_KEY = "appliboard::user-sessions::" + USER_ID;
     private static final long TTL_MS = 604_800_000L;
 
@@ -149,40 +148,31 @@ public class RefreshTokenStoreTest {
     }
 
     @Test
-    public void revokeAllRefreshTokens_ShouldDeleteEverySessionAndTheSessionIndex() {
-        String otherFamilyId = "33333333-3333-3333-3333-333333333333";
-        when(redisTemplate.opsForSet()).thenReturn(setOperations);
-        when(setOperations.members(USER_SESSIONS_KEY)).thenReturn(Set.of(FAMILY_ID, otherFamilyId));
-
+    public void revokeAllRefreshTokens_ShouldRevokeTheSessionIndexAndItsFamiliesInOneScript() {
         refreshTokenStore.revokeAllRefreshTokens(USER_ID);
 
-        ArgumentCaptor<Collection<String>> deletedKeysCaptor = ArgumentCaptor.forClass(Collection.class);
-        verify(redisTemplate).delete(deletedKeysCaptor.capture());
-        assertEquals(
-                Set.of(USER_SESSIONS_KEY, FAMILY_KEY, "appliboard::refresh::" + otherFamilyId),
-                Set.copyOf(deletedKeysCaptor.getValue()));
+        verify(redisTemplate).execute(any(RedisScript.class), eq(List.of(USER_SESSIONS_KEY)), eq(FAMILY_KEY_PREFIX));
     }
 
     @Test
     public void onUserDeleted_ShouldRevokeAllSessions() {
-        when(redisTemplate.opsForSet()).thenReturn(setOperations);
-        when(setOperations.members(USER_SESSIONS_KEY)).thenReturn(Set.of(FAMILY_ID));
-
         refreshTokenStore.onUserDeleted(new UserDeletedEvent(USER_ID));
 
-        verify(redisTemplate).delete(List.of(USER_SESSIONS_KEY, FAMILY_KEY));
+        verify(redisTemplate).execute(any(RedisScript.class), eq(List.of(USER_SESSIONS_KEY)), eq(FAMILY_KEY_PREFIX));
     }
 
     @Test
     public void onUserDeleted_ShouldNotThrow_WhenRedisIsDown() {
-        when(redisTemplate.opsForSet()).thenThrow(new RedisConnectionFailureException("Redis is down"));
+        when(redisTemplate.execute(any(RedisScript.class), anyList(), any()))
+                .thenThrow(new RedisConnectionFailureException("Redis is down"));
 
         assertDoesNotThrow(() -> refreshTokenStore.onUserDeleted(new UserDeletedEvent(USER_ID)));
     }
 
     @Test
     public void revokeAllRefreshTokens_ShouldPropagateRedisErrors_SoCallersFailClosed() {
-        when(redisTemplate.opsForSet()).thenThrow(new RedisConnectionFailureException("Redis is down"));
+        when(redisTemplate.execute(any(RedisScript.class), anyList(), any()))
+                .thenThrow(new RedisConnectionFailureException("Redis is down"));
 
         assertThrows(RedisConnectionFailureException.class, () -> refreshTokenStore.revokeAllRefreshTokens(USER_ID));
     }
