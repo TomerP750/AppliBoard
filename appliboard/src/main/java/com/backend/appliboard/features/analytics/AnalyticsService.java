@@ -9,10 +9,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.DayOfWeek;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.temporal.TemporalAdjusters;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -34,7 +32,10 @@ public class AnalyticsService implements IAnalyticsService {
      */
     @Override
     public AnalyticsDto getAnalytics(UUID userId) {
-        return analyticsCache.getOrLoad(userId, getNextPeriodBoundary(), () -> loadAnalytics(userId));
+        ZoneId zoneId = ZoneId.systemDefault();
+        AnalyticsPeriods periods = AnalyticsPeriods.containing(LocalDate.now(zoneId), zoneId);
+
+        return analyticsCache.getOrLoad(userId, periods.nextReset(), () -> loadAnalytics(userId, periods));
     }
 
     /**
@@ -91,14 +92,14 @@ public class AnalyticsService implements IAnalyticsService {
         }
     }
 
-    private AnalyticsDto loadAnalytics(UUID userId) {
+    private AnalyticsDto loadAnalytics(UUID userId, AnalyticsPeriods periods) {
         return new AnalyticsDto(
                 getTotalApplicationSent(userId),
-                getWeeklyApplicationsSent(userId),
+                getWeeklyApplicationsSent(userId, periods),
                 getCountByStatus(userId),
-                getWeeklyApplicationsByDay(userId),
-                getTotalMonthlySent(userId),
-                getTotalMonthlyResponses(userId)
+                getWeeklyApplicationsByDay(userId, periods),
+                getTotalMonthlySent(userId, periods),
+                getTotalMonthlyResponses(userId, periods)
         );
     }
 
@@ -106,38 +107,29 @@ public class AnalyticsService implements IAnalyticsService {
         return jobApplicationRepository.countByUserId(userId);
     }
 
-    private Long getWeeklyApplicationsSent(UUID userId) {
-        Instant startOfWeek = getStartOfCurrentWeek();
-        Instant startOfNextWeek = getStartOfNextWeek(startOfWeek);
-
+    private Long getWeeklyApplicationsSent(UUID userId, AnalyticsPeriods periods) {
         return jobApplicationRepository.countByUserIdAndAppliedAtGreaterThanEqualAndAppliedAtLessThan(
                 userId,
-                startOfWeek,
-                startOfNextWeek
+                periods.startOfWeek(),
+                periods.startOfNextWeek()
         );
     }
 
-    private Long getTotalMonthlySent(UUID userId) {
-        Instant startOfMonth = getStartOfCurrentMonth();
-        Instant startOfNextMonth = getStartOfNextMonth(startOfMonth);
-
-        return jobApplicationRepository.countByUserIdAndAppliedAtGreaterThanEqualAndAppliedAtLessThanAndStatusNot(
+    private Long getTotalMonthlySent(UUID userId, AnalyticsPeriods periods) {
+        return jobApplicationRepository.countByUserIdAndAppliedAtGreaterThanEqualAndAppliedAtLessThan(
                 userId,
-                startOfMonth,
-                startOfNextMonth,
-                Status.PENDING
+                periods.startOfMonth(),
+                periods.startOfNextMonth()
         );
     }
 
-    private Map<Integer, Long> getTotalMonthlyResponses(UUID userId) {
-        Instant startOfMonth = getStartOfCurrentMonth();
-        Instant startOfNextMonth = getStartOfNextMonth(startOfMonth);
+    private Map<Integer, Long> getTotalMonthlyResponses(UUID userId, AnalyticsPeriods periods) {
         Map<Integer, Long> countByDay = createEmptyMonthCountMap();
 
         for (JobApplicationRepository.DayOfMonthCount dayCount : jobApplicationRepository.countResponsesByDayForCurrentMonth(
                 userId,
-                startOfMonth,
-                startOfNextMonth,
+                periods.startOfMonth(),
+                periods.startOfNextMonth(),
                 Status.PENDING
         )) {
             countByDay.put(dayCount.getDayOfMonth(), dayCount.getCount());
@@ -153,11 +145,9 @@ public class AnalyticsService implements IAnalyticsService {
         return countByStatus;
     }
 
-    private Map<DayOfWeek, Long> getWeeklyApplicationsByDay(UUID userId) {
-        Instant startOfWeek = getStartOfCurrentWeek();
-        Instant startOfNextWeek = getStartOfNextWeek(startOfWeek);
+    private Map<DayOfWeek, Long> getWeeklyApplicationsByDay(UUID userId, AnalyticsPeriods periods) {
         return DayOfWeekCounts.fromDayCounts(
-                jobApplicationRepository.countByDayForCurrentWeek(userId, startOfWeek, startOfNextWeek)
+                jobApplicationRepository.countByDayForCurrentWeek(userId, periods.startOfWeek(), periods.startOfNextWeek())
         );
     }
 
@@ -174,43 +164,6 @@ public class AnalyticsService implements IAnalyticsService {
         for (JobApplicationRepository.StatusCount statusCount : jobApplicationRepository.countByStatusForUser(userId)) {
             countByStatus.put(statusCount.getStatus(), statusCount.getCount());
         }
-    }
-
-    /**
-     * The earlier of the next week start and the next month start: the moment the weekly or monthly figures reset.
-     */
-    private Instant getNextPeriodBoundary() {
-        Instant startOfNextWeek = getStartOfNextWeek(getStartOfCurrentWeek());
-        Instant startOfNextMonth = getStartOfNextMonth(getStartOfCurrentMonth());
-
-        return startOfNextWeek.isBefore(startOfNextMonth) ? startOfNextWeek : startOfNextMonth;
-    }
-
-    private Instant getStartOfCurrentWeek() {
-        ZoneId zoneId = ZoneId.systemDefault();
-        LocalDate currentSunday = LocalDate.now(zoneId)
-                .with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
-
-        return currentSunday.atStartOfDay(zoneId).toInstant();
-    }
-
-    private Instant getStartOfNextWeek(Instant startOfWeek) {
-        return startOfWeek.atZone(ZoneId.systemDefault())
-                .plusWeeks(1)
-                .toInstant();
-    }
-
-    private Instant getStartOfCurrentMonth() {
-        ZoneId zoneId = ZoneId.systemDefault();
-        LocalDate firstOfMonth = LocalDate.now(zoneId).withDayOfMonth(1);
-
-        return firstOfMonth.atStartOfDay(zoneId).toInstant();
-    }
-
-    private Instant getStartOfNextMonth(Instant startOfMonth) {
-        return startOfMonth.atZone(ZoneId.systemDefault())
-                .plusMonths(1)
-                .toInstant();
     }
 
     private Map<Integer, Long> createEmptyMonthCountMap() {

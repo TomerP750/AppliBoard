@@ -14,17 +14,11 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
 
     Long countByUserId(UUID userId);
 
+    /** Applications the user sent from {@code from} (inclusive) up to {@code until} (exclusive), e.g. this week or month. */
     Long countByUserIdAndAppliedAtGreaterThanEqualAndAppliedAtLessThan(
             UUID userId,
-            Instant startOfWeek,
-            Instant startOfNextWeek
-    );
-
-    Long countByUserIdAndAppliedAtGreaterThanEqualAndAppliedAtLessThanAndStatusNot(
-            UUID userId,
-            Instant startOfMonth,
-            Instant startOfNextMonth,
-            Status pendingStatus
+            Instant from,
+            Instant until
     );
 
     /**

@@ -73,8 +73,6 @@ public class AnalyticsServiceTest {
         when(jobApplicationRepository.countByUserId(USER_ID)).thenReturn(0L);
         when(jobApplicationRepository.countByUserIdAndAppliedAtGreaterThanEqualAndAppliedAtLessThan(eq(USER_ID), any(), any()))
                 .thenReturn(0L);
-        when(jobApplicationRepository.countByUserIdAndAppliedAtGreaterThanEqualAndAppliedAtLessThanAndStatusNot(
-                eq(USER_ID), any(), any(), eq(Status.PENDING))).thenReturn(0L);
         when(jobApplicationRepository.countByStatusForUser(USER_ID)).thenReturn(List.of());
         when(jobApplicationRepository.countByDayForCurrentWeek(eq(USER_ID), any(), any())).thenReturn(List.of());
         when(jobApplicationRepository.countResponsesByDayForCurrentMonth(eq(USER_ID), any(), any(), eq(Status.PENDING)))
