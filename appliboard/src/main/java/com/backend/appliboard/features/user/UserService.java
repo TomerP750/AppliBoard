@@ -7,7 +7,6 @@ import com.backend.appliboard.infrastructures.security.RefreshTokenStore;
 import com.backend.appliboard.shared.exceptions.FoundException;
 import com.backend.appliboard.shared.exceptions.NotFoundException;
 import com.backend.appliboard.shared.exceptions.InvalidInputException;
-import com.backend.appliboard.shared.exceptions.UnauthorizedException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -43,13 +42,9 @@ public class UserService implements IUserService {
 
     @Override
     @Transactional
-    public void updateUser(UUID userId, UpdateUserDto dto) throws NotFoundException, UnauthorizedException, FoundException {
+    public void updateUser(UUID userId, UpdateUserDto dto) throws NotFoundException, FoundException {
 
         User user = fetchUserEntity(userId);
-
-        if (!user.getId().equals(userId)) {
-            throw new UnauthorizedException("You are not authorized to update this user");
-        }
 
         if (dto.email() != null && !dto.email().isEmpty() && !dto.email().equals(user.getEmail()) && userRepository.existsByEmail(dto.email())) {
             throw new FoundException("Email already exists");
@@ -77,7 +72,7 @@ public class UserService implements IUserService {
 
     @Override
     @Transactional
-    public void deleteUser(UUID userId) throws NotFoundException, UnauthorizedException {
+    public void deleteUser(UUID userId) throws NotFoundException {
         userRepository.deleteById(userId);
         log.info("User deleted");
 

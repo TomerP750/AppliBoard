@@ -8,7 +8,6 @@ import com.backend.appliboard.infrastructures.security.PrincipalUser;
 import com.backend.appliboard.shared.dto.PageRequests;
 import com.backend.appliboard.shared.dto.PageResponse;
 import com.backend.appliboard.shared.exceptions.NotFoundException;
-import com.backend.appliboard.shared.exceptions.UnauthorizedException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -57,7 +56,7 @@ public class JobApplicationController {
     }
 
     @GetMapping("/{jobApplicationId}")
-    public JobApplicationDto oneJobApplication(@AuthenticationPrincipal PrincipalUser user, @PathVariable UUID jobApplicationId) throws NotFoundException, UnauthorizedException {
+    public JobApplicationDto oneJobApplication(@AuthenticationPrincipal PrincipalUser user, @PathVariable UUID jobApplicationId) throws NotFoundException {
         UUID userId = user.getUserId();
         return jobApplicationService.oneJobApplication(userId, jobApplicationId);
     }
@@ -71,19 +70,19 @@ public class JobApplicationController {
     @PutMapping("/update/{jobApplicationId}")
     public void updateJobApplication(@AuthenticationPrincipal PrincipalUser user,
                                      @PathVariable UUID jobApplicationId,
-                                     @Valid @RequestBody UpdateJobApplicationDto dto) throws NotFoundException, UnauthorizedException {
+                                     @Valid @RequestBody UpdateJobApplicationDto dto) throws NotFoundException {
         UUID userId = user.getUserId();
         jobApplicationService.updateJobApplication(userId, jobApplicationId, dto);
     }
 
     @DeleteMapping("/delete/{jobApplicationId}")
-    public void deleteJobApplication(@AuthenticationPrincipal PrincipalUser user, @PathVariable UUID jobApplicationId) throws UnauthorizedException, NotFoundException {
+    public void deleteJobApplication(@AuthenticationPrincipal PrincipalUser user, @PathVariable UUID jobApplicationId) throws NotFoundException {
         UUID userId = user.getUserId();
         jobApplicationService.deleteJobApplication(userId, jobApplicationId);
     }
 
     @PatchMapping("/toggle-favorite/{jobApplicationId}")
-    public boolean toggleJobApplicationFavorite(@AuthenticationPrincipal PrincipalUser user, @PathVariable UUID jobApplicationId) throws NotFoundException, UnauthorizedException {
+    public boolean toggleJobApplicationFavorite(@AuthenticationPrincipal PrincipalUser user, @PathVariable UUID jobApplicationId) throws NotFoundException {
         UUID userId = user.getUserId();
         return jobApplicationService.toggleJobApplicationFavorite(userId, jobApplicationId);
     }

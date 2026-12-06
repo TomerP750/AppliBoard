@@ -9,7 +9,6 @@ import com.backend.appliboard.shared.dto.PageRequests;
 import com.backend.appliboard.shared.exceptions.FoundException;
 import com.backend.appliboard.shared.exceptions.InvalidInputException;
 import com.backend.appliboard.shared.exceptions.NotFoundException;
-import com.backend.appliboard.shared.exceptions.UnauthorizedException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -45,13 +44,13 @@ public class UserController {
     }
 
     @PutMapping("/update")
-    public void updateUser(@AuthenticationPrincipal PrincipalUser principalUser,@Valid @RequestBody UpdateUserDto dto) throws UnauthorizedException, NotFoundException, FoundException {
+    public void updateUser(@AuthenticationPrincipal PrincipalUser principalUser,@Valid @RequestBody UpdateUserDto dto) throws NotFoundException, FoundException {
         UUID userId = principalUser.getUserId();
         userService.updateUser(userId, dto);
     }
 
     @DeleteMapping("/delete")
-    public void deleteUser(@AuthenticationPrincipal PrincipalUser principalUser) throws UnauthorizedException, NotFoundException {
+    public void deleteUser(@AuthenticationPrincipal PrincipalUser principalUser) throws NotFoundException {
         UUID userId = principalUser.getUserId();
         userService.deleteUser(userId);
     }

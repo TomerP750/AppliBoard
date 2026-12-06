@@ -18,7 +18,6 @@ import com.backend.appliboard.features.user.User;
 import com.backend.appliboard.features.user.UserService;
 import com.backend.appliboard.shared.dto.PageResponse;
 import com.backend.appliboard.shared.exceptions.NotFoundException;
-import com.backend.appliboard.shared.exceptions.UnauthorizedException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -157,8 +156,8 @@ public class JobApplicationServiceTest {
     }
 
     @Test
-    public void oneJobApplication_ShouldReturnApplication_WhenUserOwnsIt() throws NotFoundException, UnauthorizedException {
-        when(jobApplicationRepository.findById(JOB_APPLICATION_ID)).thenReturn(Optional.of(jobApplication));
+    public void oneJobApplication_ShouldReturnApplication_WhenUserOwnsIt() throws NotFoundException {
+        when(jobApplicationRepository.findByIdAndUserId(JOB_APPLICATION_ID, USER_ID)).thenReturn(Optional.of(jobApplication));
 
         assertMatchesJobApplication(jobApplicationService.oneJobApplication(USER_ID, JOB_APPLICATION_ID));
     }
@@ -208,7 +207,7 @@ public class JobApplicationServiceTest {
     }
 
     @Test
-    public void updateJobApplication_ShouldUpdateOnlyProvidedFields_WhenUserOwnsIt() throws NotFoundException, UnauthorizedException {
+    public void updateJobApplication_ShouldUpdateOnlyProvidedFields_WhenUserOwnsIt() throws NotFoundException {
         UpdateJobApplicationDto dto = new UpdateJobApplicationDto(
                 "Updated Company",
                 null,
@@ -218,7 +217,7 @@ public class JobApplicationServiceTest {
                 true,
                 null
         );
-        when(jobApplicationRepository.findById(JOB_APPLICATION_ID)).thenReturn(Optional.of(jobApplication));
+        when(jobApplicationRepository.findByIdAndUserId(JOB_APPLICATION_ID, USER_ID)).thenReturn(Optional.of(jobApplication));
 
         jobApplicationService.updateJobApplication(USER_ID, JOB_APPLICATION_ID, dto);
 
@@ -237,9 +236,9 @@ public class JobApplicationServiceTest {
 
     @Test
     public void updateJobApplication_ShouldNotPublishApplicationsChanged_WhenStatusIsNotUpdated()
-            throws NotFoundException, UnauthorizedException {
+            throws NotFoundException {
         UpdateJobApplicationDto dto = new UpdateJobApplicationDto("Renamed Company", null, null, null, null, null, null);
-        when(jobApplicationRepository.findById(JOB_APPLICATION_ID)).thenReturn(Optional.of(jobApplication));
+        when(jobApplicationRepository.findByIdAndUserId(JOB_APPLICATION_ID, USER_ID)).thenReturn(Optional.of(jobApplication));
 
         jobApplicationService.updateJobApplication(USER_ID, JOB_APPLICATION_ID, dto);
 
@@ -249,12 +248,12 @@ public class JobApplicationServiceTest {
     }
 
     @Test
-    public void deleteJobApplication_ShouldDeleteApplication_WhenUserOwnsIt() throws NotFoundException, UnauthorizedException {
-        when(jobApplicationRepository.findById(JOB_APPLICATION_ID)).thenReturn(Optional.of(jobApplication));
+    public void deleteJobApplication_ShouldDeleteApplication_WhenUserOwnsIt() throws NotFoundException {
+        when(jobApplicationRepository.findByIdAndUserId(JOB_APPLICATION_ID, USER_ID)).thenReturn(Optional.of(jobApplication));
 
         jobApplicationService.deleteJobApplication(USER_ID, JOB_APPLICATION_ID);
 
-        verify(jobApplicationRepository).deleteById(JOB_APPLICATION_ID);
+        verify(jobApplicationRepository).delete(jobApplication);
         verify(activityService).createActivity(user, jobApplication.getName(), ActivityType.DELETED);
         verify(eventPublisher).publishEvent(new JobApplicationsChangedEvent(USER_ID));
         verifyNoInteractions(userService);
@@ -263,9 +262,9 @@ public class JobApplicationServiceTest {
     @ParameterizedTest(name = "isFavorite {0} -> {1}")
     @ValueSource(booleans = {false, true})
     public void toggleJobApplicationFavorite_ShouldFlipFavorite_WhenUserOwnsIt(boolean initiallyFavorite)
-            throws NotFoundException, UnauthorizedException {
+            throws NotFoundException {
         jobApplication.setIsFavorite(initiallyFavorite);
-        when(jobApplicationRepository.findById(JOB_APPLICATION_ID)).thenReturn(Optional.of(jobApplication));
+        when(jobApplicationRepository.findByIdAndUserId(JOB_APPLICATION_ID, USER_ID)).thenReturn(Optional.of(jobApplication));
 
         boolean result = jobApplicationService.toggleJobApplicationFavorite(USER_ID, JOB_APPLICATION_ID);
 
@@ -277,24 +276,15 @@ public class JobApplicationServiceTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("ownedApplicationCalls")
-    public void ownedApplicationCall_ShouldThrowNotFoundException_WhenApplicationDoesNotExist(OwnedApplicationCall call) {
-        when(jobApplicationRepository.findById(JOB_APPLICATION_ID)).thenReturn(Optional.empty());
+    public void ownedApplicationCall_ShouldThrowNotFoundException_WhenUserDoesNotOwnApplication(OwnedApplicationCall call) {
+        when(jobApplicationRepository.findByIdAndUserId(JOB_APPLICATION_ID, OTHER_USER_ID)).thenReturn(Optional.empty());
 
-        assertThrows(NotFoundException.class, () -> call.execute(jobApplicationService, USER_ID));
-        verifyNoInteractions(eventPublisher);
-    }
-
-    @ParameterizedTest(name = "{0}")
-    @MethodSource("ownedApplicationCalls")
-    public void ownedApplicationCall_ShouldThrowUnauthorizedException_WhenUserDoesNotOwnIt(OwnedApplicationCall call) {
-        when(jobApplicationRepository.findById(JOB_APPLICATION_ID)).thenReturn(Optional.of(jobApplication));
-
-        assertThrows(UnauthorizedException.class, () -> call.execute(jobApplicationService, OTHER_USER_ID));
+        assertThrows(NotFoundException.class, () -> call.execute(jobApplicationService, OTHER_USER_ID));
         verifyNoInteractions(eventPublisher);
     }
 
     /**
-     * Every service call that first loads the application and then checks ownership.
+     * Every service call that loads one of the user's applications by ID.
      */
     private static Stream<Arguments> ownedApplicationCalls() {
         return Stream.of(
@@ -311,7 +301,7 @@ public class JobApplicationServiceTest {
 
     @FunctionalInterface
     private interface OwnedApplicationCall {
-        void execute(JobApplicationService service, UUID userId) throws NotFoundException, UnauthorizedException;
+        void execute(JobApplicationService service, UUID userId) throws NotFoundException;
     }
 
     private void assertMatchesJobApplication(JobApplicationDto dto) {

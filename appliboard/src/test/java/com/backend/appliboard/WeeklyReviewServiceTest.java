@@ -65,8 +65,8 @@ public class WeeklyReviewServiceTest {
     );
     private static final Instant CREATED_AT = Instant.parse("2026-11-22T09:30:00Z");
 
-    private static final int MYSQL_SUNDAY = 1;
-    private static final int MYSQL_MONDAY = 2;
+    private static final int SQL_SUNDAY = 1;
+    private static final int SQL_MONDAY = 2;
 
     private static final AiWeeklyReviewResult AI_RESULT = new AiWeeklyReviewResult(
             "You applied on two days in a row.",
@@ -268,7 +268,7 @@ public class WeeklyReviewServiceTest {
         when(weeklyReviewRepository.existsByUserIdAndWindowStart(USER_ID, PERIOD.windowStart())).thenReturn(false);
         when(userService.fetchUserEntity(USER_ID)).thenReturn(user);
         when(jobApplicationRepository.countByDayForCurrentWeek(USER_ID, PERIOD.weekStart(), PERIOD.weekEnd()))
-                .thenReturn(List.of(dayCount(MYSQL_SUNDAY, 2L), dayCount(MYSQL_MONDAY, 1L)));
+                .thenReturn(List.of(dayCount(SQL_SUNDAY, 2L), dayCount(SQL_MONDAY, 1L)));
         when(jobApplicationRepository.countByUserIdAndAppliedAtGreaterThanEqualAndAppliedAtLessThan(
                 USER_ID, PERIOD.previousWeekStart(), PERIOD.weekStart()
         )).thenReturn(previousWeekTotal);
@@ -304,11 +304,11 @@ public class WeeklyReviewServiceTest {
         assertEquals(PERIOD.nextWindowStart(), dto.nextAvailableAt());
     }
 
-    private static JobApplicationRepository.DayCount dayCount(int mysqlDayOfWeek, long count) {
+    private static JobApplicationRepository.DayCount dayCount(int sqlDayOfWeek, long count) {
         return new JobApplicationRepository.DayCount() {
             @Override
             public Integer getDayOfWeek() {
-                return mysqlDayOfWeek;
+                return sqlDayOfWeek;
             }
 
             @Override

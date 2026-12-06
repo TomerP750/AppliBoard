@@ -59,7 +59,7 @@ public class AnalyticsCache {
      * Clears the user's analytics once the change has committed. {@code fallbackExecution} also clears them
      * when the event is published outside a transaction.
      * <p>
-     * Known limit (cache-aside race): a read that loaded from MySQL before the commit and stores its result
+     * Known limit (cache-aside race): a read that loaded from PostgreSQL before the commit and stores its result
      * after this delete puts the old figures back. They stay stale for at most {@link #MAX_TTL}.
      */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)

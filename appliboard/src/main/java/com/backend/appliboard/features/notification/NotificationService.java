@@ -5,7 +5,6 @@ import com.backend.appliboard.features.notification.dto.NotificationDto;
 import com.backend.appliboard.features.user.User;
 import com.backend.appliboard.features.user.UserService;
 import com.backend.appliboard.shared.exceptions.NotFoundException;
-import com.backend.appliboard.shared.exceptions.UnauthorizedException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -55,13 +54,10 @@ public class NotificationService implements INotificationService {
 
     @Override
     @Transactional
-    public boolean toggleIsRead(UUID userId, UUID notificationId) throws NotFoundException, UnauthorizedException {
+    public boolean toggleIsRead(UUID userId, UUID notificationId) throws NotFoundException {
 
-        Notification notification = fetchNotificationEntity(notificationId);
-
-        if (!userId.equals(notification.getUser().getId())) {
-            throw new UnauthorizedException("You are not authorized to toggle");
-        }
+        Notification notification = notificationRepository.findByIdAndUserId(notificationId, userId)
+                .orElseThrow(() -> new NotFoundException("Notification not found"));
 
         boolean isRead = notification.getIsRead();
         notification.setIsRead(!isRead);
@@ -70,11 +66,6 @@ public class NotificationService implements INotificationService {
 
         return isRead;
 
-    }
-
-    private Notification fetchNotificationEntity(UUID notificationId) throws NotFoundException {
-        return notificationRepository.findById(notificationId)
-                .orElseThrow(() -> new NotFoundException("Notification not found"));
     }
 
 

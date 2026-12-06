@@ -10,7 +10,6 @@ import com.backend.appliboard.features.user.User;
 import com.backend.appliboard.features.user.UserService;
 import com.backend.appliboard.shared.dto.PageResponse;
 import com.backend.appliboard.shared.exceptions.NotFoundException;
-import com.backend.appliboard.shared.exceptions.UnauthorizedException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -36,7 +35,7 @@ public class JobApplicationService implements IJobApplicationService {
 
 
     /**
-     * MySQL filters, sorts and pages the user's applications with Specifications.
+     * Filtering, sorting and paging run in the database query, not in memory.
      */
     @Override
     public PageResponse<JobApplicationDto> allJobApplications(UUID userId, JobApplicationFilterDto filters, Pageable pageable) {
@@ -48,12 +47,8 @@ public class JobApplicationService implements IJobApplicationService {
     }
 
     @Override
-    public JobApplicationDto oneJobApplication(UUID userId, UUID jobApplicationId) throws NotFoundException, UnauthorizedException {
-        JobApplication jobApplication = fetchJobApplicationEntity(jobApplicationId);
-        if (!userId.equals(jobApplication.getUser().getId())) {
-            throw new UnauthorizedException("Cannot access this job application");
-        }
-
+    public JobApplicationDto oneJobApplication(UUID userId, UUID jobApplicationId) throws NotFoundException {
+        JobApplication jobApplication = fetchUserJobApplication(userId, jobApplicationId);
         return JobApplicationMapper.toDto(jobApplication);
     }
 
@@ -86,14 +81,11 @@ public class JobApplicationService implements IJobApplicationService {
 
     @Override
     @Transactional
-    public void updateJobApplication(UUID userId, UUID jobApplicationId, UpdateJobApplicationDto dto) throws NotFoundException, UnauthorizedException {
+    public void updateJobApplication(UUID userId, UUID jobApplicationId, UpdateJobApplicationDto dto) throws NotFoundException {
 
         log.info("Updating Job Application");
 
-        JobApplication jobApplication = fetchJobApplicationEntity(jobApplicationId);
-        if (!userId.equals(jobApplication.getUser().getId())) {
-            throw new UnauthorizedException("Cannot update this job application");
-        }
+        JobApplication jobApplication = fetchUserJobApplication(userId, jobApplicationId);
 
         if (dto.name() != null) {
             jobApplication.setName(dto.name());
@@ -129,17 +121,13 @@ public class JobApplicationService implements IJobApplicationService {
 
     @Override
     @Transactional
-    public void deleteJobApplication(UUID userId, UUID jobApplicationId) throws NotFoundException, UnauthorizedException {
+    public void deleteJobApplication(UUID userId, UUID jobApplicationId) throws NotFoundException {
 
         log.info("Deleting Job Application");
 
-        JobApplication jobApplication = fetchJobApplicationEntity(jobApplicationId);
+        JobApplication jobApplication = fetchUserJobApplication(userId, jobApplicationId);
 
-        if (!userId.equals(jobApplication.getUser().getId())) {
-            throw new UnauthorizedException("Cannot delete this job application");
-        }
-
-        jobApplicationRepository.deleteById(jobApplicationId);
+        jobApplicationRepository.delete(jobApplication);
 
         log.info("Deleted Job Application");
 
@@ -149,14 +137,11 @@ public class JobApplicationService implements IJobApplicationService {
 
     @Override
     @Transactional
-    public boolean toggleJobApplicationFavorite(UUID userId, UUID jobApplicationId) throws NotFoundException, UnauthorizedException {
+    public boolean toggleJobApplicationFavorite(UUID userId, UUID jobApplicationId) throws NotFoundException {
 
         log.info("Toggling Favorite");
 
-        JobApplication jobApplication = fetchJobApplicationEntity(jobApplicationId);
-        if (!userId.equals(jobApplication.getUser().getId())) {
-            throw new UnauthorizedException("Cannot toggle favorite for this job application");
-        }
+        JobApplication jobApplication = fetchUserJobApplication(userId, jobApplicationId);
         jobApplication.setIsFavorite(!jobApplication.getIsFavorite());
         jobApplicationRepository.save(jobApplication);
 
@@ -171,9 +156,10 @@ public class JobApplicationService implements IJobApplicationService {
         eventPublisher.publishEvent(new JobApplicationsChangedEvent(userId));
     }
 
-    private JobApplication fetchJobApplicationEntity(UUID jobApplicationId) throws NotFoundException {
-        return jobApplicationRepository.findById(jobApplicationId)
-                .orElseThrow(() -> new NotFoundException("Not found"));
+    /** Another user's application is reported as not found, so callers can't tell which IDs exist. */
+    private JobApplication fetchUserJobApplication(UUID userId, UUID jobApplicationId) throws NotFoundException {
+        return jobApplicationRepository.findByIdAndUserId(jobApplicationId, userId)
+                .orElseThrow(() -> new NotFoundException("Job application not found"));
     }
 
     private static Specification<JobApplication> userApplicationsMatching(UUID userId, JobApplicationFilterDto filters) {

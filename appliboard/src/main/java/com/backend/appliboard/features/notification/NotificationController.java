@@ -4,7 +4,6 @@ import com.backend.appliboard.features.notification.dto.NotificationDto;
 import com.backend.appliboard.infrastructures.security.PrincipalUser;
 import com.backend.appliboard.shared.dto.PageRequests;
 import com.backend.appliboard.shared.exceptions.NotFoundException;
-import com.backend.appliboard.shared.exceptions.UnauthorizedException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -38,7 +37,7 @@ public class NotificationController {
     }
 
     @PatchMapping("/toggle-isRead/{notificationId}")
-    public boolean toggleIsRead(@AuthenticationPrincipal PrincipalUser user, @PathVariable UUID notificationId) throws UnauthorizedException, NotFoundException {
+    public boolean toggleIsRead(@AuthenticationPrincipal PrincipalUser user, @PathVariable UUID notificationId) throws NotFoundException {
         UUID userId = user.getUserId();
         return notificationService.toggleIsRead(userId, notificationId);
     }

@@ -33,7 +33,7 @@ public final class JobApplicationSpecifications {
 
     /**
      * Makes {@code %} and {@code _} in user input match literally instead of acting as LIKE wildcards.
-     * '!' is the escape character because a backslash needs extra escaping in MySQL string literals.
+     * '!' is the escape character, not a backslash, so it doesn't depend on how the database treats backslashes.
      */
     private static String escapeLikeWildcards(String value) {
         return value

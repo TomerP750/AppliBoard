@@ -6,7 +6,6 @@ import com.backend.appliboard.features.user.dto.UserDto;
 import com.backend.appliboard.shared.exceptions.FoundException;
 import com.backend.appliboard.shared.exceptions.InvalidInputException;
 import com.backend.appliboard.shared.exceptions.NotFoundException;
-import com.backend.appliboard.shared.exceptions.UnauthorizedException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -18,9 +17,9 @@ public interface IUserService {
 
     UserDto me(UUID userId) throws NotFoundException;
 
-    void updateUser(UUID userId ,UpdateUserDto dto) throws NotFoundException, UnauthorizedException, FoundException;
+    void updateUser(UUID userId ,UpdateUserDto dto) throws NotFoundException, FoundException;
 
-    void deleteUser(UUID userId) throws NotFoundException, UnauthorizedException;
+    void deleteUser(UUID userId) throws NotFoundException;
 
     /** Changes the password, ends all sessions of the user, and returns the refresh token of a new session. */
     String changePassword(UUID userId, ChangePasswordDto dto) throws NotFoundException, InvalidInputException;

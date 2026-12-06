@@ -8,11 +8,14 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface JobApplicationRepository extends JpaRepository<JobApplication, UUID>, JpaSpecificationExecutor<JobApplication> {
 
     Long countByUserId(UUID userId);
+
+    Optional<JobApplication> findByIdAndUserId(UUID id, UUID userId);
 
     /** Applications the user sent from {@code from} (inclusive) up to {@code until} (exclusive), e.g. this week or month. */
     Long countByUserIdAndAppliedAtGreaterThanEqualAndAppliedAtLessThan(

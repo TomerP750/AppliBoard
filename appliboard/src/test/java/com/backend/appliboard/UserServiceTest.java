@@ -9,7 +9,6 @@ import com.backend.appliboard.features.user.dto.UpdateUserDto;
 import com.backend.appliboard.features.user.dto.UserDto;
 import com.backend.appliboard.shared.exceptions.FoundException;
 import com.backend.appliboard.shared.exceptions.NotFoundException;
-import com.backend.appliboard.shared.exceptions.UnauthorizedException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -58,7 +57,7 @@ public class UserServiceTest {
     }
 
     @Test
-    public void updateUser_ShouldUpdateUser_WhenCredentialsAreValid() throws NotFoundException, UnauthorizedException, FoundException {
+    public void updateUser_ShouldUpdateUser_WhenCredentialsAreValid() throws NotFoundException, FoundException {
         UpdateUserDto dto = new UpdateUserDto(
                 "Updated",
                 "Name",
@@ -79,7 +78,7 @@ public class UserServiceTest {
     }
 
     @Test
-    public void updateUser_ShouldKeepOldValues_WhenInputsAreEmpty() throws NotFoundException, UnauthorizedException, FoundException {
+    public void updateUser_ShouldKeepOldValues_WhenInputsAreEmpty() throws NotFoundException, FoundException {
         UpdateUserDto dto = new UpdateUserDto(
                 "",
                 "",
@@ -100,7 +99,7 @@ public class UserServiceTest {
     }
 
     @Test
-    public void updateUser_ShouldNotCheckEmailExists_WhenEmailIsUnchanged() throws NotFoundException, UnauthorizedException, FoundException {
+    public void updateUser_ShouldNotCheckEmailExists_WhenEmailIsUnchanged() throws NotFoundException, FoundException {
         UpdateUserDto dto = new UpdateUserDto(
                 "Updated",
                 "Name",
@@ -121,7 +120,7 @@ public class UserServiceTest {
     }
 
     @Test
-    public void deleteUser_ShouldDeleteUserAndPublishUserDeletedEvent_WhenUserIdIsValid() throws NotFoundException, UnauthorizedException {
+    public void deleteUser_ShouldDeleteUserAndPublishUserDeletedEvent_WhenUserIdIsValid() throws NotFoundException {
         userServiceMock.deleteUser(userId);
 
         verify(userRepositoryMock).deleteById(userId);
@@ -171,31 +170,6 @@ public class UserServiceTest {
 
         assertThrows(FoundException.class, () -> userServiceMock.updateUser(userId, dto));
         verify(userRepositoryMock, never()).save(user);
-    }
-
-    @Test
-    public void updateUser_ShouldThrowUnauthorizedException_WhenUserIdDoesNotMatch() {
-        UUID otherUserId = UUID.randomUUID();
-        User otherUser = User.builder()
-                .id(otherUserId)
-                .firstName("Other")
-                .lastName("User")
-                .email("other.user@example.com")
-                .password("encoded-password")
-                .avatarUrl("avatar-url")
-                .role(Role.USER)
-                .build();
-        UpdateUserDto dto = new UpdateUserDto(
-                "Updated",
-                "Name",
-                "updated.user@example.com",
-                "avatar-url"
-        );
-
-        when(userRepositoryMock.findById(userId)).thenReturn(Optional.of(otherUser));
-
-        assertThrows(UnauthorizedException.class, () -> userServiceMock.updateUser(userId, dto));
-        verify(userRepositoryMock, never()).save(otherUser);
     }
 
     @Test
