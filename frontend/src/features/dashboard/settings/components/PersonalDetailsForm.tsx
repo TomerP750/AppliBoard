@@ -83,13 +83,9 @@ export function PersonalDetailsForm() {
                         autoComplete="given-name"
                         error={errors.firstName?.message?.toString()}
                         {...register("firstName", {
-                            minLength: {
-                                value: 3,
-                                message: "First name must be at least 3 characters long",
-                            },
-                            maxLength: {
-                                value: 50,
-                                message: "First name must be less than 50 characters long",
+                            pattern: {
+                                value: /^\s*(\p{L}{2,10})?\s*$/u,
+                                message: "First name must be 2 to 10 letters",
                             },
                         })}
                     />
@@ -100,13 +96,9 @@ export function PersonalDetailsForm() {
                         autoComplete="family-name"
                         error={errors.lastName?.message?.toString()}
                         {...register("lastName", {
-                            minLength: {
-                                value: 3,
-                                message: "Last name must be at least 3 characters long",
-                            },
-                            maxLength: {
-                                value: 50,
-                                message: "Last name must be less than 50 characters long",
+                            pattern: {
+                                value: /^\s*(\p{L}{2,10})?\s*$/u,
+                                message: "Last name must be 2 to 10 letters",
                             },
                         })}
                     />

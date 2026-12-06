@@ -66,7 +66,7 @@ public class UserService implements IUserService {
 
     @Override
     @Transactional
-    public void deleteUser(UUID userId) throws NotFoundException {
+    public void deleteUser(UUID userId) {
         userRepository.deleteById(userId);
         eventPublisher.publishEvent(new UserDeletedEvent(userId));
     }

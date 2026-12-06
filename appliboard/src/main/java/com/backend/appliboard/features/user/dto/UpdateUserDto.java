@@ -1,16 +1,18 @@
 package com.backend.appliboard.features.user.dto;
 
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.util.Locale;
 
+/** Empty fields are allowed and keep the user's current value. */
 public record UpdateUserDto(
 
-        @Size(min = 2, max = 10, message = "First name must be between 2 and 10 characters")
+        @Pattern(regexp = "^$|^\\p{L}{2,10}$", message = "First name must be 2 to 10 letters")
         String firstName,
 
-        @Size(min = 2, max = 10, message = "Last name must be between 2 and 10 characters")
+        @Pattern(regexp = "^$|^\\p{L}{2,10}$", message = "Last name must be 2 to 10 letters")
         String lastName,
 
         @Email(message = "Email must be valid")
@@ -22,6 +24,8 @@ public record UpdateUserDto(
 ) {
     /** Emails are stored lowercase; PostgreSQL compares them case-sensitively. */
     public UpdateUserDto {
-        email = email == null ? null : email.trim().toLowerCase(Locale.ROOT);
+        firstName = firstName == null ? null : firstName.trim();
+        lastName = lastName == null ? null : lastName.trim();
+        email =email == null ? null : email.trim().toLowerCase(Locale.ROOT);
     }
 }
