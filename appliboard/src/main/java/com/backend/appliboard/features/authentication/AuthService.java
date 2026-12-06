@@ -15,7 +15,6 @@ import com.backend.appliboard.shared.exceptions.InvalidInputException;
 import com.backend.appliboard.shared.exceptions.NotFoundException;
 import com.backend.appliboard.shared.exceptions.UnauthorizedException;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,7 +22,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@Slf4j
 @RequiredArgsConstructor
 public class AuthService implements IAuthService {
 
@@ -36,16 +34,11 @@ public class AuthService implements IAuthService {
     @Override
     @Transactional
     public AuthSession login(LoginRequestDto dto) throws NotFoundException {
-
-        log.info("Entering Login");
-
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(dto.email(), dto.password())
         );
 
         User user = userRepository.findByEmail(dto.email()).orElseThrow(() -> new NotFoundException("User not found"));
-
-        log.info("Logged In Successfully");
 
         return startSession(user);
     }
@@ -53,9 +46,6 @@ public class AuthService implements IAuthService {
     @Override
     @Transactional
     public AuthSession signup(SignupRequestDto dto) throws InvalidInputException, FoundException {
-
-        log.info("Signing User Up");
-
         if (!dto.password().equals(dto.confirmPassword())) {
             throw new InvalidInputException("Passwords do not match");
         }
@@ -73,8 +63,6 @@ public class AuthService implements IAuthService {
                 .build();
 
         userRepository.save(user);
-
-        log.info("User Signed Up Successfully");
 
         return startSession(user);
     }

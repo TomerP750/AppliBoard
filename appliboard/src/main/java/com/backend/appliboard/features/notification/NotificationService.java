@@ -6,7 +6,6 @@ import com.backend.appliboard.features.user.User;
 import com.backend.appliboard.features.user.UserService;
 import com.backend.appliboard.shared.exceptions.NotFoundException;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -15,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.UUID;
 
 @Service
-@Slf4j
 @RequiredArgsConstructor
 public class NotificationService implements INotificationService {
 

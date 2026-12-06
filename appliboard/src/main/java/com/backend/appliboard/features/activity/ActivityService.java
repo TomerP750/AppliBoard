@@ -3,7 +3,6 @@ package com.backend.appliboard.features.activity;
 import com.backend.appliboard.features.activity.dto.ActivityDto;
 import com.backend.appliboard.features.user.User;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -12,7 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.UUID;
 
 @Service
-@Slf4j
 @RequiredArgsConstructor
 public class ActivityService implements IActivityService {
 

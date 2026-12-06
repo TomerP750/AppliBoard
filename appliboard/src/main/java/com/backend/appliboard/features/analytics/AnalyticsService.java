@@ -5,7 +5,6 @@ import com.backend.appliboard.features.analytics.dto.DailyActivityDto;
 import com.backend.appliboard.features.job_application.JobApplicationRepository;
 import com.backend.appliboard.features.job_application.Status;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.DayOfWeek;
@@ -19,7 +18,6 @@ import java.util.TreeMap;
 import java.util.UUID;
 
 @Service
-@Slf4j
 @RequiredArgsConstructor
 public class AnalyticsService implements IAnalyticsService {
 

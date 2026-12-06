@@ -8,7 +8,6 @@ import com.backend.appliboard.shared.exceptions.FoundException;
 import com.backend.appliboard.shared.exceptions.NotFoundException;
 import com.backend.appliboard.shared.exceptions.InvalidInputException;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,7 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.UUID;
 
 @Service
-@Slf4j
 @RequiredArgsConstructor
 public class UserService implements IUserService {
 
@@ -64,18 +62,12 @@ public class UserService implements IUserService {
         }
 
         userRepository.save(user);
-
-        log.info("User updated");
-
-
     }
 
     @Override
     @Transactional
     public void deleteUser(UUID userId) throws NotFoundException {
         userRepository.deleteById(userId);
-        log.info("User deleted");
-
         eventPublisher.publishEvent(new UserDeletedEvent(userId));
     }
 
