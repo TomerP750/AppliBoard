@@ -59,14 +59,10 @@ public class NotificationService implements INotificationService {
         Notification notification = notificationRepository.findByIdAndUserId(notificationId, userId)
                 .orElseThrow(() -> new NotFoundException("Notification not found"));
 
-        boolean isRead = notification.getIsRead();
-        notification.setIsRead(!isRead);
+        notification.setIsRead(!notification.getIsRead());
 
         notificationRepository.save(notification);
 
-        return isRead;
-
+        return notification.getIsRead();
     }
-
-
 }

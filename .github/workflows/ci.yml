@@ -27,5 +27,5 @@ jobs:
       - name: Run unit tests and build
         run: >
           bash ./mvnw -B
-          -Dtest=UserServiceTest,JobApplicationServiceTest
+          -Dtest=UserServiceTest,JobApplicationServiceTest,NotificationServiceTest
           verify

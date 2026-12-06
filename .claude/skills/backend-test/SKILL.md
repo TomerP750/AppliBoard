@@ -110,7 +110,7 @@ This is reasoning, not proof. Say so in the report. A real run needs a mutation 
    - branches or classes **not** covered and why (JPQL queries, `@SpringBootTest` needs, untestable `Instant.now()` edges),
    - any fixture added to `support/TestFixtures.java`,
    - production code smells found while testing (large methods, hidden `new`, static time), as suggestions only.
-3. CI runs only the classes listed in `.github/workflows/ci.yml` (`-Dtest=UserServiceTest,JobApplicationServiceTest`). Tell the user which new test classes would need to be added there. You may add them to the `-Dtest` list, but keep the workflow manual-only (`on: workflow_dispatch`), as `CLAUDE.md` requires.
+3. CI runs only the classes listed in `.github/workflows/ci.yml` (`-Dtest=UserServiceTest,JobApplicationServiceTest,NotificationServiceTest`). Tell the user which new test classes would need to be added there. You may add them to the `-Dtest` list, but keep the workflow manual-only (`on: workflow_dispatch`), as `CLAUDE.md` requires.
 4. Say which command would run the tests, for example:
    `cd appliboard; ./mvnw test -Dtest=<NewTestClass>`
    Run it only if the user asks.
