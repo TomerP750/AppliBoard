@@ -5,7 +5,7 @@ description: Create a new AppliBoard feature (backend, frontend or both) by copy
 
 # New feature
 
-Build the feature the way existing features are built. Before writing anything, **look up the closest existing feature folder and use it as the template**. Copy its structure, naming and layering, not its business logic.
+Build the feature the way existing features are built. Before writing anything, **look up the closest existing feature folder and use it as the template**. Copy its structure, naming and layering, not its business logic or its comment style: some existing files have boilerplate Javadoc, which is not a pattern to follow.
 
 Only read and edit code. Don't run builds, tests, servers, migrations or git unless the user asks. Also follow `.claude/rules/clean-code.md`, `backend.md`, `frontend.md` and `react.md`.
 
@@ -33,7 +33,7 @@ Package names use `snake_case` (`job_application`); classes use `PascalCase`.
 features/<feature_name>/
 ├── <Entity>.java                 # JPA entity
 ├── <Entity>Repository.java       # Spring Data repository
-├── I<Entity>Service.java         # service interface, with Javadoc
+├── I<Entity>Service.java         # service interface
 ├── <Entity>Service.java          # implementation
 ├── <Entity>Controller.java       # REST controller
 ├── <Entity>Mapper.java           # entity → DTO
@@ -52,7 +52,7 @@ Conventions (from `job_application`):
 - **Repository:** `extends JpaRepository<Entity, UUID>` (+ `JpaSpecificationExecutor<Entity>` if filtered). Derived queries scoped by `userId`; JPQL `@Query` with text blocks and `@Param` for anything bigger.
 - **DTOs:** Java `record`s in `dto/`. Requests get Jakarta validation (`@NotBlank`, `@NotNull`, `@Size`) with readable messages.
 - **Mapper:** `@Component` class with `public static <Entity>Dto toDto(<Entity> entity)`. Computed fields are private static helpers.
-- **Service interface:** `I<Entity>Service` with Javadoc on each method (params, return, `@throws`).
+- **Service interface:** `I<Entity>Service`. Add Javadoc only to methods whose contract isn't obvious from the name and signature (see "Comments" in `.claude/rules/clean-code.md`).
 - **Service:** `@Service @Slf4j @RequiredArgsConstructor`, `implements I<Entity>Service`, `private final` dependencies.
   - Every method takes `UUID userId` and checks ownership, throwing `UnauthorizedException` (as in `oneJobApplication`).
   - A `fetch<Entity>Entity(id)` helper throws `NotFoundException`. To get the user, call `userService.fetchUserEntity(userId)`.
@@ -101,7 +101,7 @@ Conventions:
 ## 4. Finish
 
 1. If the feature has UI, run the `ui-validator` skill on the new components.
-2. Check your code against `clean-code.md`: single responsibility, no copied logic, descriptive names, small functions.
+2. Check your code against `clean-code.md`: single responsibility, no copied logic, descriptive names, small functions, comments only where needed.
 3. Report:
    - the reference feature you followed,
    - a tree of the files created and the existing files changed (`Routing.tsx`, `navItems.ts`, `SecurityConfig`, ...),

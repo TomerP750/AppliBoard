@@ -37,7 +37,7 @@ Read each changed file top to bottom once, as someone who has never seen it. Not
 | R1 | Each function does one thing at one level of abstraction; the top-level function reads like a list of steps. |
 | R2 | Size signals from `clean-code.md`: ~20–30 lines per function, ~3 parameters, nesting ≤ 2 levels. Use guard clauses and early returns. |
 | R3 | No magic numbers or strings: they're named constants, defined once. |
-| R4 | Comments explain **why** (a race, a security reason, a backend contract), not what the code already says. No commented-out code, no stale comments left from before the change. |
+| R4 | Comments explain **why** (a race, a security reason, a backend contract) or document a tricky algorithm or a public contract callers must know, not what the code already says. Flag comments or Javadoc on simple, self-explanatory functions as noise (see "Comments" in `clean-code.md`). No commented-out code, no stale comments left from before the change. |
 | R5 | The code follows the patterns of neighboring code (service class shape, hook style, exception style) instead of inventing a new one. |
 
 ### Maintainability
