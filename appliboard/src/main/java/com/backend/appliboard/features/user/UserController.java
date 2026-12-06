@@ -5,6 +5,7 @@ import com.backend.appliboard.features.user.dto.UpdateUserDto;
 import com.backend.appliboard.features.user.dto.UserDto;
 import com.backend.appliboard.infrastructures.security.PrincipalUser;
 import com.backend.appliboard.infrastructures.security.RefreshTokenCookie;
+import com.backend.appliboard.shared.dto.PageRequests;
 import com.backend.appliboard.shared.exceptions.FoundException;
 import com.backend.appliboard.shared.exceptions.InvalidInputException;
 import com.backend.appliboard.shared.exceptions.NotFoundException;
@@ -12,7 +13,6 @@ import com.backend.appliboard.shared.exceptions.UnauthorizedException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
@@ -40,7 +40,7 @@ public class UserController {
     @GetMapping("/all")
     public Page<UserDto> allUsers(@RequestParam(name = "page", defaultValue = "0") int page,
                                   @RequestParam(name = "size", defaultValue = "10") int size) {
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequests.of(page, size);
         return userService.allUsers(pageable);
     }
 
@@ -58,7 +58,8 @@ public class UserController {
 
     /** Other devices are logged out; this one gets a new refresh token cookie so it stays signed in. */
     @PatchMapping("change-password")
-    public ResponseEntity<Void> changePassword(@AuthenticationPrincipal PrincipalUser principalUser, @RequestBody ChangePasswordDto dto) throws NotFoundException, InvalidInputException {
+    public ResponseEntity<Void> changePassword(@AuthenticationPrincipal PrincipalUser principalUser,
+                                               @Valid @RequestBody ChangePasswordDto dto) throws NotFoundException, InvalidInputException {
         UUID userId = principalUser.getUserId();
         String newRefreshToken = userService.changePassword(userId, dto);
         return ResponseEntity.ok()

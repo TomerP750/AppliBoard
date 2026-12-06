@@ -4,6 +4,8 @@ import com.backend.appliboard.features.user.User;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -56,7 +58,9 @@ public class JobApplication {
     @Column(length = 500)
     private String note;
 
+    /** Deleting the user deletes their applications in the database (ON DELETE CASCADE). */
     @ManyToOne
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private User user;
 
     @CreatedDate

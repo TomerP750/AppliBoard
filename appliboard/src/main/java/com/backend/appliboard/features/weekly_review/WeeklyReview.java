@@ -3,6 +3,8 @@ package com.backend.appliboard.features.weekly_review;
 import com.backend.appliboard.features.user.User;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -33,7 +35,9 @@ public class WeeklyReview {
     @Setter(AccessLevel.NONE)
     private UUID id;
 
+    /** Deleting the user deletes their reviews in the database (ON DELETE CASCADE). */
     @ManyToOne(optional = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private User user;
 
     /** Start of the review window (a Sunday 08:00) this review was generated in. */
@@ -60,8 +64,13 @@ public class WeeklyReview {
 
     private int longestStreak;
 
+    /**
+     * The user cascade above deletes reviews in the database, without Hibernate, so the notes need their own
+     * ON DELETE CASCADE or that delete fails on this table's foreign key.
+     */
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "weekly_review_notes", joinColumns = @JoinColumn(name = "weekly_review_id"))
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @OrderColumn(name = "note_order")
     @Builder.Default
     private List<ReviewNote> notes = new ArrayList<>();

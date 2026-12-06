@@ -2,11 +2,11 @@ package com.backend.appliboard.features.notification;
 
 import com.backend.appliboard.features.notification.dto.NotificationDto;
 import com.backend.appliboard.infrastructures.security.PrincipalUser;
+import com.backend.appliboard.shared.dto.PageRequests;
 import com.backend.appliboard.shared.exceptions.NotFoundException;
 import com.backend.appliboard.shared.exceptions.UnauthorizedException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -24,7 +24,7 @@ public class NotificationController {
     public Page<NotificationDto> allNotifications(@AuthenticationPrincipal PrincipalUser user,
                                                   @RequestParam(name = "page", defaultValue = "0") int page,
                                                   @RequestParam(name = "size", defaultValue = "10") int size) {
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequests.of(page, size);
         UUID userId = user.getUserId();
 
         return notificationService.allNotifications(userId, pageable);

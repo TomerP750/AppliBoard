@@ -2,9 +2,9 @@ package com.backend.appliboard.features.activity;
 
 import com.backend.appliboard.features.activity.dto.ActivityDto;
 import com.backend.appliboard.infrastructures.security.PrincipalUser;
+import com.backend.appliboard.shared.dto.PageRequests;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -27,7 +27,7 @@ public class ActivityController {
     public Page<ActivityDto> allActivities(@AuthenticationPrincipal PrincipalUser user,
                                            @RequestParam(name = "page", defaultValue = "0") int page,
                                            @RequestParam(name = "size", defaultValue = "10") int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        Pageable pageable = PageRequests.of(page, size, Sort.by("createdAt").descending());
         UUID userId = user.getUserId();
         return activityService.allActivities(userId, pageable);
     }

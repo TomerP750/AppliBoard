@@ -51,13 +51,17 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
             """)
     List<StatusCount> countByStatusForUser(@Param("userId") UUID userId);
 
+    /**
+     * Uses HQL's portable {@code extract(day of week ...)}, which Hibernate renders for each database
+     * and always returns 1 for Sunday through 7 for Saturday (see {@code DayOfWeekCounts}).
+     */
     @Query("""
-            SELECT FUNCTION('DAYOFWEEK', j.appliedAt) AS dayOfWeek, COUNT(j) AS count
+            SELECT extract(day of week from j.appliedAt) AS dayOfWeek, COUNT(j) AS count
             FROM JobApplication j
             WHERE j.user.id = :userId
             AND j.appliedAt >= :startOfWeek
             AND j.appliedAt < :startOfNextWeek
-            GROUP BY FUNCTION('DAYOFWEEK', j.appliedAt)
+            GROUP BY extract(day of week from j.appliedAt)
             """)
     List<DayCount> countByDayForCurrentWeek(
             @Param("userId") UUID userId,
@@ -66,13 +70,13 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
     );
 
     @Query("""
-            SELECT FUNCTION('DAYOFMONTH', j.appliedAt) AS dayOfMonth, COUNT(j) AS count
+            SELECT extract(day from j.appliedAt) AS dayOfMonth, COUNT(j) AS count
             FROM JobApplication j
             WHERE j.user.id = :userId
             AND j.appliedAt >= :startOfMonth
             AND j.appliedAt < :startOfNextMonth
             AND j.status <> :pendingStatus
-            GROUP BY FUNCTION('DAYOFMONTH', j.appliedAt)
+            GROUP BY extract(day from j.appliedAt)
             """)
     List<DayOfMonthCount> countResponsesByDayForCurrentMonth(
             @Param("userId") UUID userId,

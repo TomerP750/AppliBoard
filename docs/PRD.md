@@ -55,7 +55,7 @@ Job seekers apply to many positions across many sites and quickly lose track of 
 ## Architecture
 
 ```text
-React SPA (Vite, TS) ──Axios/TanStack Query──▶ Spring Boot REST API ──▶ MySQL   (app data, JPA)
+React SPA (Vite, TS) ──Axios/TanStack Query──▶ Spring Boot REST API ──▶ PostgreSQL   (app data, JPA)
                                                       ├── Redis (refresh-token sessions, analytics cache)
                                                       ├── @Scheduled job (stale applications → notification & email)
                                                       └── Spring AI (OpenAI / Anthropic) for CV features

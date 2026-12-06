@@ -2,7 +2,7 @@
 
 > A full-stack job application tracker with AI-written weekly reviews, scheduled stale-application reminders, and analytics. It helps job seekers keep their search organized, consistent and moving forward.
 
-**React 19 · TypeScript · Spring Boot 4 · Java 17 · Spring Security + JWT · Spring AI (Anthropic) · MySQL**
+**React 19 · TypeScript · Spring Boot 4 · Java 17 · Spring Security + JWT · Spring AI (Anthropic) · PostgreSQL**
 
 ## Overview
 
@@ -13,7 +13,7 @@ The project focuses on clean, production-style engineering:
 - Feature-based modules on both the frontend and the backend.
 - A layered REST API (controller → service interface → implementation → repository) with DTOs and mappers at the boundary.
 - Secure token-based authentication: short-lived JWT access tokens plus rotating refresh tokens in Redis.
-- Relational persistence with MySQL and Spring Data JPA.
+- Relational persistence with PostgreSQL and Spring Data JPA.
 - AI integration that is validated, fails safely, and never invents the numbers it reports.
 
 ## Key Features
@@ -48,12 +48,12 @@ A weekly AI review of the user's application consistency, built with **Spring AI
 
 ### Redis caching
 
-A user's analytics are cached in **Redis** with cache-aside, written with `StringRedisTemplate`: on a hit the cached figures are returned, on a miss they are aggregated in MySQL and cached. The application list is not cached: it's an indexed per-user query, and the user who reads it is the one who changes it, so a cache would rarely be hit.
+A user's analytics are cached in **Redis** with cache-aside, written with `StringRedisTemplate`: on a hit the cached figures are returned, on a miss they are aggregated in PostgreSQL and cached. The application list is not cached: it's an indexed per-user query, and the user who reads it is the one who changes it, so a cache would rarely be hit.
 
 - **One key per user**: `appliboard::analytics::<userId>`, holding the analytics as JSON. The key is the user ID, so one user can never read another user's cached data.
 - **Period-aware TTL**: an entry expires after 10 minutes or when the current week or month ends, whichever comes first, so weekly and monthly figures never carry over into the next period. `SET` with an expiry is a single command, so a key can never exist without a TTL.
 - **Event-driven invalidation**: creating or deleting an application, or changing its status, publishes `JobApplicationsChangedEvent`. Deleting an account publishes `UserDeletedEvent`. `AnalyticsCache` listens with `@TransactionalEventListener(AFTER_COMMIT)` and deletes the user's key, so a rolled-back write leaves the cache as it was, and the job application feature doesn't depend on analytics.
-- **Fails safe**: short Redis timeouts (1 s connect, 500 ms per command). If Redis is down or slow, reads fall back to MySQL and errors are only logged. A failed eviction is logged too, and the stale entry expires through the TTL.
+- **Fails safe**: short Redis timeouts (1 s connect, 500 ms per command). If Redis is down or slow, reads fall back to PostgreSQL and errors are only logged. A failed eviction is logged too, and the stale entry expires through the TTL.
 - **Known limit**: a read that runs at the same moment as a write can store the old figures after the eviction (the usual cache-aside race). They are stale for at most the 10-minute TTL.
 
 ### Accounts and UI
@@ -101,7 +101,7 @@ A user's analytics are cached in **Redis** with cache-aside, written with `Strin
 React SPA (Vite, TypeScript)
         │  Axios + TanStack Query
         ▼
-Spring Boot REST API ──▶ MySQL    (applications, users, activity, notifications, weekly reviews)
+Spring Boot REST API ──▶ PostgreSQL (applications, users, activity, notifications, weekly reviews)
         ├── Redis                 (refresh-token sessions, analytics cache)
         ├── @Scheduled job        (stale applications → notification + email reminder)
         └── Spring AI (Anthropic) (weekly review, CV adjustment)
@@ -113,7 +113,7 @@ Spring Boot REST API ──▶ MySQL    (applications, users, activity, notifica
 | --- | --- |
 | **Frontend** | React 19, TypeScript, Vite, React Router, TanStack Query, React Hook Form, Axios, Tailwind CSS, Recharts, Lucide React |
 | **Backend** | Java 17, Spring Boot 4, Spring MVC, Spring Security, Spring Data JPA, Spring Validation, Spring AI, JWT, Lombok, Maven |
-| **Data** | MySQL, Redis (refresh-token sessions and analytics cache) |
+| **Data** | PostgreSQL, Redis (refresh-token sessions and analytics cache) |
 | **Testing** | JUnit 5, Mockito |
 | **CI** | GitHub Actions (backend unit tests and build, triggered manually) |
 

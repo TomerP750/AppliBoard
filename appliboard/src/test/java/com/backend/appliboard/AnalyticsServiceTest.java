@@ -15,6 +15,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -33,6 +36,8 @@ import static org.mockito.Mockito.when;
 public class AnalyticsServiceTest {
 
     private static final UUID USER_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
+    private static final long WEEKLY_SENT = 3L;
+    private static final long MONTHLY_SENT = 9L;
 
     @Mock
     private JobApplicationRepository jobApplicationRepository;
@@ -70,13 +75,9 @@ public class AnalyticsServiceTest {
     @Test
     public void getAnalytics_ShouldLoadZeroFilledAnalyticsFromDatabase_WhenCacheMissesAndUserHasNoApplications() {
         loadAnalyticsFromDatabaseOnCacheMiss();
-        when(jobApplicationRepository.countByUserId(USER_ID)).thenReturn(0L);
+        stubTotalsAndBreakdownsAsEmpty();
         when(jobApplicationRepository.countByUserIdAndAppliedAtGreaterThanEqualAndAppliedAtLessThan(eq(USER_ID), any(), any()))
                 .thenReturn(0L);
-        when(jobApplicationRepository.countByStatusForUser(USER_ID)).thenReturn(List.of());
-        when(jobApplicationRepository.countByDayForCurrentWeek(eq(USER_ID), any(), any())).thenReturn(List.of());
-        when(jobApplicationRepository.countResponsesByDayForCurrentMonth(eq(USER_ID), any(), any(), eq(Status.PENDING)))
-                .thenReturn(List.of());
 
         AnalyticsDto result = analyticsService.getAnalytics(USER_ID);
 
@@ -89,9 +90,48 @@ public class AnalyticsServiceTest {
         assertEquals(31, result.totalMonthlyResponses().size());
     }
 
+    /**
+     * The monthly count must use this month's bounds and the status-free count, so pending applications are
+     * included. The week and month get different counts, so a mix-up between them fails the assertions, and a
+     * status-filtered query would leave the month stub unused, which strict stubbing reports.
+     */
+    @Test
+    public void getAnalytics_ShouldCountThisMonthsApplicationsSeparatelyFromThisWeek_WhenCacheMisses() {
+        ZoneId zoneId = ZoneId.systemDefault();
+        LocalDate today = LocalDate.now(zoneId);
+        LocalDate firstDayOfWeek = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
+        LocalDate firstDayOfMonth = today.withDayOfMonth(1);
+        loadAnalyticsFromDatabaseOnCacheMiss();
+        stubTotalsAndBreakdownsAsEmpty();
+        when(jobApplicationRepository.countByUserIdAndAppliedAtGreaterThanEqualAndAppliedAtLessThan(
+                USER_ID, startOf(firstDayOfWeek, zoneId), startOf(firstDayOfWeek.plusWeeks(1), zoneId)))
+                .thenReturn(WEEKLY_SENT);
+        when(jobApplicationRepository.countByUserIdAndAppliedAtGreaterThanEqualAndAppliedAtLessThan(
+                USER_ID, startOf(firstDayOfMonth, zoneId), startOf(firstDayOfMonth.plusMonths(1), zoneId)))
+                .thenReturn(MONTHLY_SENT);
+
+        AnalyticsDto result = analyticsService.getAnalytics(USER_ID);
+
+        assertEquals(MONTHLY_SENT, result.totalMonthlySent());
+        assertEquals(WEEKLY_SENT, result.weeklyApplicationsSent());
+    }
+
+    /** Stubs every query except the date-range count, which each test stubs for what it checks. */
+    private void stubTotalsAndBreakdownsAsEmpty() {
+        when(jobApplicationRepository.countByUserId(USER_ID)).thenReturn(0L);
+        when(jobApplicationRepository.countByStatusForUser(USER_ID)).thenReturn(List.of());
+        when(jobApplicationRepository.countByDayForCurrentWeek(eq(USER_ID), any(), any())).thenReturn(List.of());
+        when(jobApplicationRepository.countResponsesByDayForCurrentMonth(eq(USER_ID), any(), any(), eq(Status.PENDING)))
+                .thenReturn(List.of());
+    }
+
     /** Simulates a cache miss: the analytics cache calls the loader (the database queries) it was given. */
     private void loadAnalyticsFromDatabaseOnCacheMiss() {
         when(analyticsCache.getOrLoad(eq(USER_ID), any(), any()))
                 .thenAnswer(invocation -> invocation.<Supplier<AnalyticsDto>>getArgument(2).get());
+    }
+
+    private static Instant startOf(LocalDate day, ZoneId zoneId) {
+        return day.atStartOfDay(zoneId).toInstant();
     }
 }

@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Builds per-day application counts from the MySQL {@code DAYOFWEEK} query results.
+ * Builds per-day application counts from the {@code extract(day of week ...)} query results.
  * Shared by the analytics and weekly review features.
  */
 public final class DayOfWeekCounts {
@@ -23,7 +23,7 @@ public final class DayOfWeekCounts {
     public static Map<DayOfWeek, Long> fromDayCounts(List<JobApplicationRepository.DayCount> dayCounts) {
         Map<DayOfWeek, Long> countByDay = createEmptyWeek();
         for (JobApplicationRepository.DayCount dayCount : dayCounts) {
-            countByDay.put(fromMysqlDayOfWeek(dayCount.getDayOfWeek()), dayCount.getCount());
+            countByDay.put(fromSqlDayOfWeek(dayCount.getDayOfWeek()), dayCount.getCount());
         }
 
         return countByDay;
@@ -38,9 +38,9 @@ public final class DayOfWeekCounts {
         return countByDay;
     }
 
-    /** MySQL {@code DAYOFWEEK} returns 1 for Sunday through 7 for Saturday. */
-    private static DayOfWeek fromMysqlDayOfWeek(Integer mysqlDayOfWeek) {
-        return switch (mysqlDayOfWeek) {
+    /** HQL {@code extract(day of week ...)} returns 1 for Sunday through 7 for Saturday on every database. */
+    private static DayOfWeek fromSqlDayOfWeek(Integer sqlDayOfWeek) {
+        return switch (sqlDayOfWeek) {
             case 1 -> DayOfWeek.SUNDAY;
             case 2 -> DayOfWeek.MONDAY;
             case 3 -> DayOfWeek.TUESDAY;
@@ -48,7 +48,7 @@ public final class DayOfWeekCounts {
             case 5 -> DayOfWeek.THURSDAY;
             case 6 -> DayOfWeek.FRIDAY;
             case 7 -> DayOfWeek.SATURDAY;
-            default -> throw new IllegalArgumentException("Unexpected day of week: " + mysqlDayOfWeek);
+            default -> throw new IllegalArgumentException("Unexpected day of week: " + sqlDayOfWeek);
         };
     }
 }

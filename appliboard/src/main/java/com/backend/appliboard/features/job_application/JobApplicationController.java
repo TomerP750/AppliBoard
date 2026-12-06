@@ -5,12 +5,12 @@ import com.backend.appliboard.features.job_application.dto.JobApplicationFilterD
 import com.backend.appliboard.features.job_application.dto.JobApplicationDto;
 import com.backend.appliboard.features.job_application.dto.UpdateJobApplicationDto;
 import com.backend.appliboard.infrastructures.security.PrincipalUser;
+import com.backend.appliboard.shared.dto.PageRequests;
 import com.backend.appliboard.shared.dto.PageResponse;
 import com.backend.appliboard.shared.exceptions.NotFoundException;
 import com.backend.appliboard.shared.exceptions.UnauthorizedException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -28,10 +28,6 @@ public class JobApplicationController {
 
 
     /** "newest"/"oldest" sort by applied date; "least-recently-updated" puts the longest-untouched first. */
-    private Pageable createApplicationsPageable(int page, int size, String sort) {
-        return PageRequest.of(Math.max(page, 0), Math.max(size, 1), toSort(sort));
-    }
-
     private static Sort toSort(String sort) {
         if ("least-recently-updated".equalsIgnoreCase(sort)) {
             return Sort.by(Sort.Direction.ASC, "updatedAt");
@@ -54,7 +50,7 @@ public class JobApplicationController {
                                                       @RequestParam(name = "page", defaultValue = "0") int page,
                                                       @RequestParam(name = "size", defaultValue = "10") int size) {
 
-        Pageable pageable = createApplicationsPageable(page, size, sort);
+        Pageable pageable = PageRequests.of(page, size, toSort(sort));
         JobApplicationFilterDto filters = new JobApplicationFilterDto(name, statuses, positions, applicationTypes, favorites, stale);
         UUID userId = user.getUserId();
         return jobApplicationService.allJobApplications(userId, filters, pageable);
