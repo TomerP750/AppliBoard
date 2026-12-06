@@ -9,12 +9,12 @@ services:
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/AppliBoard
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/appliboard
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
       REDIS_HOST: redis
       REDIS_PORT: 6379
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
       redis:
         condition: service_started
@@ -31,19 +31,23 @@ services:
     command: ["npm", "run", "dev"]
     
 
-  mysql:
-    image: mysql:8.4
+  postgres:
+    image: postgres:18
     environment:
-      MYSQL_DATABASE: AppliBoard
-      MYSQL_USER: ${DB_USERNAME}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      POSTGRES_DB: appliboard
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    # Published on localhost:5432 only, so a backend run outside Docker reaches it (application.properties) but
+    # other machines on the network don't.
+    ports:
+      - "127.0.0.1:5432:5432"
+    # Postgres 18 images keep their data under /var/lib/postgresql/18/, so the volume goes on the parent folder.
     volumes:
-      - mysql_data:/var/lib/mysql
+      - postgres_data:/var/lib/postgresql
     # The backend waits for this. TCP (-h 127.0.0.1) only answers once the real server is up, not during the
-    # first-start initialization. "ping" needs no password: it succeeds as soon as the server is running.
+    # first-start initialization, which listens on a Unix socket only.
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -56,12 +60,12 @@ services:
     # Redis holds refresh-token sessions (no other copy exists) as well as the analytics cache, so:
     # - appendonly: sessions are written to disk and survive a restart, so users stay logged in.
     # - noeviction: when memory is full, Redis refuses new writes instead of deleting keys, so sessions are never
-    #   dropped at random. Login then fails closed, and the analytics cache falls back to MySQL.
+    #   dropped at random. Login then fails closed, and the analytics cache falls back to PostgreSQL.
     command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
     volumes:
       - redis_data:/data
 
 volumes:
-  mysql_data:
+  postgres_data:
   redis_data:
 
