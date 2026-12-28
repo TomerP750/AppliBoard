@@ -44,13 +44,16 @@ public class AnalyticsCache {
      */
     public AnalyticsDto getOrLoad(UUID userId, Instant expiresNoLaterThan, Supplier<AnalyticsDto> loader) {
         String userKey = userKey(userId);
+        long startNanos = System.nanoTime();
 
         AnalyticsDto cachedAnalytics = readAnalytics(userKey);
         if (cachedAnalytics != null) {
+            log.debug("Analytics cache hit for user {} in {} ms", userId, elapsedMs(startNanos));
             return cachedAnalytics;
         }
 
         AnalyticsDto analytics = loader.get();
+        log.debug("Analytics cache miss for user {}, loaded from the database in {} ms", userId, elapsedMs(startNanos));
         writeAnalytics(userKey, analytics, ttlUntil(expiresNoLaterThan));
         return analytics;
     }
@@ -112,6 +115,10 @@ public class AnalyticsCache {
     private static Duration ttlUntil(Instant expiresNoLaterThan) {
         Duration untilPeriodEnds = Duration.between(Instant.now(), expiresNoLaterThan);
         return untilPeriodEnds.compareTo(MAX_TTL) < 0 ? untilPeriodEnds : MAX_TTL;
+    }
+
+    private static double elapsedMs(long startNanos) {
+        return (System.nanoTime() - startNanos) / 1_000_000.0;
     }
 
     private static String userKey(UUID userId) {
