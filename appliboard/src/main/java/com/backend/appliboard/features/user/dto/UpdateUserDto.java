@@ -24,8 +24,8 @@ public record UpdateUserDto(
 ) {
     /** Emails are stored lowercase; PostgreSQL compares them case-sensitively. */
     public UpdateUserDto {
-        firstName = firstName == null ? null : firstName.trim();
-        lastName = lastName == null ? null : lastName.trim();
+        firstName = firstName == null ? null : firstName.strip();
+        lastName = lastName == null ? null : lastName.strip();
         email =email == null ? null : email.trim().toLowerCase(Locale.ROOT);
     }
 }

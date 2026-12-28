@@ -6,8 +6,8 @@ import jakarta.validation.constraints.NotBlank;
 import java.util.Locale;
 
 public record LoginRequestDto(
-        @NotBlank @Email String email,
-        @NotBlank String password
+        @NotBlank(message = "Email is required") @Email(message = "Email must be valid") String email,
+        @NotBlank(message = "Password is required") String password
 ) {
     /** Emails are stored lowercase; PostgreSQL compares them case-sensitively. */
     public LoginRequestDto {

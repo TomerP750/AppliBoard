@@ -3,83 +3,81 @@ package com.backend.appliboard.shared.exceptions;
 import io.jsonwebtoken.JwtException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.web.ErrorResponse;
-import org.springframework.web.HttpMediaTypeNotSupportedException;
-import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-import org.springframework.web.multipart.MaxUploadSizeExceededException;
-import org.springframework.web.multipart.support.MissingServletRequestPartException;
-import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.sql.SQLException;
 import java.util.NoSuchElementException;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
+/**
+ * Every error response has the body {@code {"message": "..."}}, which the frontend shows to the user.
+ * Spring MVC's own errors (unknown route, wrong method, bad JSON, missing parameter, upload too large...)
+ * are handled by {@link ResponseEntityExceptionHandler} with their usual status codes.
+ */
 @Slf4j
 @ControllerAdvice
-public class GlobalExceptionHandler {
+public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final String UNEXPECTED_ERROR_MESSAGE = "Something went wrong. Please try again.";
     /** SQL-standard state for a unique constraint violation (PostgreSQL). */
     private static final String UNIQUE_VIOLATION_SQL_STATE = "23505";
 
+    public record ApiError(String message) {
+    }
+
     @ExceptionHandler(NoSuchElementException.class)
-    public ResponseEntity<String> handleNoSuchElementException(NoSuchElementException e) {
-        return new ResponseEntity<>("Not found", HttpStatus.NOT_FOUND);
+    public ResponseEntity<ApiError> handleNoSuchElementException(NoSuchElementException e) {
+        return new ResponseEntity<>(new ApiError("Not found"), HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(InvalidInputException.class)
-    public ResponseEntity<String> handleInvalidInputException(InvalidInputException e) {
-        return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+    public ResponseEntity<ApiError> handleInvalidInputException(InvalidInputException e) {
+        return new ResponseEntity<>(new ApiError(e.getMessage()), HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(UnauthorizedException.class)
-    public ResponseEntity<String> handleUnauthorizedException(UnauthorizedException e) {
-        return new ResponseEntity<>(e.getMessage(), HttpStatus.UNAUTHORIZED);
+    public ResponseEntity<ApiError> handleUnauthorizedException(UnauthorizedException e) {
+        return new ResponseEntity<>(new ApiError(e.getMessage()), HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler(NotFoundException.class)
-    public ResponseEntity<String> handleNotFoundException(NotFoundException e) {
-        return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+    public ResponseEntity<ApiError> handleNotFoundException(NotFoundException e) {
+        return new ResponseEntity<>(new ApiError(e.getMessage()), HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(FoundException.class)
-    public ResponseEntity<String> handleExistsException(FoundException e) {
-        return new ResponseEntity<>(e.getMessage(), HttpStatus.CONFLICT);
+    public ResponseEntity<ApiError> handleExistsException(FoundException e) {
+        return new ResponseEntity<>(new ApiError(e.getMessage()), HttpStatus.CONFLICT);
     }
 
     @ExceptionHandler(JwtException.class)
-    public ResponseEntity<String> handleJwtException(JwtException e) {
-        return new ResponseEntity<>("Invalid or expired token", HttpStatus.UNAUTHORIZED);
-    }
-
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<?> handle(MethodArgumentNotValidException ex) {
-        return ResponseEntity.badRequest().body(
-                ex.getBindingResult().getFieldErrors().stream()
-                        .map(err -> err.getField() + " -> " + err.getDefaultMessage())
-                        .toList()
-        );
+    public ResponseEntity<ApiError> handleJwtException(JwtException e) {
+        return new ResponseEntity<>(new ApiError("Invalid or expired token"), HttpStatus.UNAUTHORIZED);
     }
 
     /** The real cause is logged where the exception is thrown; the client only gets a safe message. */
     @ExceptionHandler(AiUnavailableException.class)
-    public ResponseEntity<String> handleAiUnavailableException(AiUnavailableException e) {
-        return new ResponseEntity<>(e.getMessage(), HttpStatus.SERVICE_UNAVAILABLE);
+    public ResponseEntity<ApiError> handleAiUnavailableException(AiUnavailableException e) {
+        return new ResponseEntity<>(new ApiError(e.getMessage()), HttpStatus.SERVICE_UNAVAILABLE);
     }
 
     @ExceptionHandler(AuthenticationException.class)
-    public ResponseEntity<String> handleAuthException(AuthenticationException e) {
-        return new ResponseEntity<>(e.getMessage(), HttpStatus.UNAUTHORIZED);
+    public ResponseEntity<ApiError> handleAuthException(AuthenticationException e) {
+        return new ResponseEntity<>(new ApiError(e.getMessage()), HttpStatus.UNAUTHORIZED);
     }
 
     /**
@@ -87,9 +85,9 @@ public class GlobalExceptionHandler {
      * comes from the underlying error, so it is logged and never shown.
      */
     @ExceptionHandler(InternalAuthenticationServiceException.class)
-    public ResponseEntity<String> handleInternalAuthenticationServiceException(InternalAuthenticationServiceException e) {
+    public ResponseEntity<ApiError> handleInternalAuthenticationServiceException(InternalAuthenticationServiceException e) {
         log.error("Authentication failed with a server error", e);
-        return new ResponseEntity<>(UNEXPECTED_ERROR_MESSAGE, HttpStatus.INTERNAL_SERVER_ERROR);
+        return new ResponseEntity<>(new ApiError(UNEXPECTED_ERROR_MESSAGE), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     /**
@@ -97,25 +95,8 @@ public class GlobalExceptionHandler {
      * frontend refresh the session or log the user out.
      */
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<String> handleAccessDeniedException(AccessDeniedException e) {
-        return new ResponseEntity<>("You don't have permission to do this", HttpStatus.FORBIDDEN);
-    }
-
-    /** A path or query parameter of the wrong type, e.g. an unknown enum value in {@code ?statuses=}. */
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<String> handleTypeMismatchException(MethodArgumentTypeMismatchException e) {
-        return new ResponseEntity<>("Invalid value for parameter '" + e.getName() + "'", HttpStatus.BAD_REQUEST);
-    }
-
-    /** A request body that is missing or isn't valid JSON for the expected DTO. */
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<String> handleMessageNotReadableException(HttpMessageNotReadableException e) {
-        return new ResponseEntity<>("Malformed request body", HttpStatus.BAD_REQUEST);
-    }
-
-    @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public ResponseEntity<String> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException e) {
-        return new ResponseEntity<>("The file is too large", HttpStatus.CONTENT_TOO_LARGE);
+    public ResponseEntity<ApiError> handleAccessDeniedException(AccessDeniedException e) {
+        return new ResponseEntity<>(new ApiError("You don't have permission to do this"), HttpStatus.FORBIDDEN);
     }
 
     /**
@@ -124,38 +105,72 @@ public class GlobalExceptionHandler {
      * database message can contain the user's data, such as the duplicate email.
      */
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<String> handleDataIntegrityViolationException(DataIntegrityViolationException e) {
+    public ResponseEntity<ApiError> handleDataIntegrityViolationException(DataIntegrityViolationException e) {
         String sqlState = e.getMostSpecificCause() instanceof SQLException sqlException
                 ? sqlException.getSQLState()
                 : null;
 
         if (UNIQUE_VIOLATION_SQL_STATE.equals(sqlState)) {
-            return new ResponseEntity<>("This value is already in use", HttpStatus.CONFLICT);
+            return new ResponseEntity<>(new ApiError("This value is already in use"), HttpStatus.CONFLICT);
         }
 
         log.error("Data integrity violation, SQL state {}", sqlState);
-        return new ResponseEntity<>(UNEXPECTED_ERROR_MESSAGE, HttpStatus.INTERNAL_SERVER_ERROR);
-    }
-
-    /**
-     * Client mistakes Spring MVC detects itself (unknown route, wrong method or content type, missing parameter
-     * or file) keep Spring's status, headers and safe detail instead of falling into the 500 below.
-     */
-    @ExceptionHandler({
-            NoResourceFoundException.class,
-            HttpRequestMethodNotSupportedException.class,
-            HttpMediaTypeNotSupportedException.class,
-            MissingServletRequestParameterException.class,
-            MissingServletRequestPartException.class
-    })
-    public ResponseEntity<String> handleSpringMvcClientError(ErrorResponse e) {
-        return new ResponseEntity<>(e.getBody().getDetail(), e.getHeaders(), e.getStatusCode());
+        return new ResponseEntity<>(new ApiError(UNEXPECTED_ERROR_MESSAGE), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     /** Logged in full; the client gets a safe message, because exception messages can contain SQL or internals. */
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<String> handleException(Exception e) {
+    public ResponseEntity<ApiError> handleException(Exception e) {
         log.error("Unhandled exception", e);
-        return new ResponseEntity<>(UNEXPECTED_ERROR_MESSAGE, HttpStatus.INTERNAL_SERVER_ERROR);
+        return new ResponseEntity<>(new ApiError(UNEXPECTED_ERROR_MESSAGE), HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    /** {@code @Valid} failures: every field message in one sentence, e.g. "First name must be 2 to 10 letters". */
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
+                                                                  HttpHeaders headers,
+                                                                  HttpStatusCode status,
+                                                                  WebRequest request) {
+        String message = ex.getBindingResult().getAllErrors().stream()
+                .map(ObjectError::getDefaultMessage)
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.joining(". "));
+        if (message.isBlank()) {
+            message = "Invalid request";
+        }
+        return handleExceptionInternal(ex, new ApiError(message), headers, status, request);
+    }
+
+    /** Spring MVC's own 5xx errors (e.g. a response that can't be written) are logged; the client gets a safe message. */
+    @Override
+    protected ResponseEntity<Object> handleExceptionInternal(Exception ex,
+                                                             Object body,
+                                                             HttpHeaders headers,
+                                                             HttpStatusCode statusCode,
+                                                             WebRequest request) {
+        if (statusCode.is5xxServerError()) {
+            log.error("Spring MVC server error", ex);
+        }
+        return super.handleExceptionInternal(ex, body, headers, statusCode, request);
+    }
+
+    /**
+     * Turns the ProblemDetail body of Spring MVC's own errors into an {@link ApiError}. A 5xx detail can describe
+     * internals, so the client gets the generic message instead.
+     */
+    @Override
+    protected ResponseEntity<Object> createResponseEntity(Object body,
+                                                          HttpHeaders headers,
+                                                          HttpStatusCode statusCode,
+                                                          WebRequest request) {
+        if (body instanceof ProblemDetail problemDetail) {
+            String message = problemDetail.getDetail() != null ? problemDetail.getDetail() : problemDetail.getTitle();
+            if (statusCode.is5xxServerError() || message == null) {
+                message = UNEXPECTED_ERROR_MESSAGE;
+            }
+            body = new ApiError(message);
+        }
+        return super.createResponseEntity(body, headers, statusCode, request);
     }
 }

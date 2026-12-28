@@ -45,7 +45,10 @@ export function SignupPage() {
                         id="firstName"
                         type="text"
                         label="First name"
-                        {...register("firstName", { required: "First name is required" })}
+                        {...register("firstName", {
+                            required: "First name is required",
+                            pattern: { value: /^\s*\p{L}{2,10}\s*$/u, message: "First name must be 2 to 10 letters" },
+                        })}
                         required
                         placeholder="John"
                         autoComplete="given-name"
@@ -57,7 +60,10 @@ export function SignupPage() {
                         id="lastName"
                         type="text"
                         label="Last name"
-                        {...register("lastName", { required: "Last name is required" })}
+                        {...register("lastName", {
+                            required: "Last name is required",
+                            pattern: { value: /^\s*\p{L}{2,10}\s*$/u, message: "Last name must be 2 to 10 letters" },
+                        })}
                         required
                         placeholder="Doe"
                         autoComplete="family-name"

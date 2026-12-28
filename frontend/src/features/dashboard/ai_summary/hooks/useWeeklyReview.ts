@@ -5,7 +5,7 @@ import type { ApiErrorResponse } from "../../../../shared/models/ApiErrorRespons
 import weeklyReviewService, { type WeeklyReviewHistoryParams } from "../api/weeklyReviewService";
 import type { WeeklyReviewDto } from "../current/models/WeeklyReviewDto";
 
-/** The backend sends error messages as a plain string body; other endpoints may send { message }. */
+/** API errors are { message }; a plain string body can still come from outside the API (e.g. a proxy). */
 type WeeklyReviewError = AxiosError<ApiErrorResponse | string>;
 
 const HTTP_CONFLICT = 409;
