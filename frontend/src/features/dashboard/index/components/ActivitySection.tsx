@@ -6,19 +6,16 @@ import { ActivityRow } from "./ActivityRow";
 const MAX_ACTIVITY_COUNT = 10;
 const SKELETON_ROW_COUNT = 4;
 
-// About 4 rows tall; the rest scroll inside the card so the page itself doesn't grow.
-const rowsContainerClassName = "max-h-60 divide-y divide-zinc-100 overflow-y-auto dark:divide-white/5";
+// The rest scroll inside the list so the page itself doesn't grow.
+const rowsContainerClassName = "max-h-96 divide-y divide-zinc-200 overflow-y-auto dark:divide-white/10";
 
 function ActivitySkeleton() {
     return (
         <ul aria-hidden="true" className={rowsContainerClassName}>
             {Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
-                <li key={index} className="flex items-start gap-3 px-5 py-3">
-                    <span className="h-8 w-8 shrink-0 animate-pulse rounded-full bg-zinc-100 dark:bg-white/10" />
-                    <span className="flex-1 space-y-2 pt-1">
-                        <span className="block h-3 w-4/5 animate-pulse rounded bg-zinc-100 dark:bg-white/10" />
-                        <span className="block h-2.5 w-1/4 animate-pulse rounded bg-zinc-100 dark:bg-white/10" />
-                    </span>
+                <li key={index} className="space-y-2 py-3.5">
+                    <span className="block h-3 w-4/5 animate-pulse rounded bg-zinc-100 motion-reduce:animate-none dark:bg-white/10" />
+                    <span className="block h-2.5 w-1/4 animate-pulse rounded bg-zinc-100 motion-reduce:animate-none dark:bg-white/10" />
                 </li>
             ))}
         </ul>
@@ -27,25 +24,21 @@ function ActivitySkeleton() {
 
 export function ActivitySection() {
 
-    const { data: activities, isLoading, isError, refetch, isFetching } = useRecentActivities(MAX_ACTIVITY_COUNT);
+    const { data: activities, isPending, isError, refetch, isFetching } = useRecentActivities(MAX_ACTIVITY_COUNT);
     const activitiesList = activities?.content ?? [];
 
     return (
-        <section
-            aria-labelledby="recent-activity-heading"
-            aria-busy={isLoading}
-            className="flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-white/10 dark:bg-dark-surface"
-        >
-            <header className="border-b border-zinc-200 px-5 py-4 dark:border-white/10">
-                <h2 id="recent-activity-heading" className="text-base font-semibold text-zinc-900 dark:text-white">
+        <section aria-labelledby="recent-activity-heading" aria-busy={isPending}className="min-w-0">
+            <header className="flex min-h-11 items-center border-b-2 border-zinc-900 pb-2 dark:border-zinc-300">
+                <h2 id="recent-activity-heading" className="text-lg font-semibold tracking-tight text-zinc-950 dark:text-white">
                     Recent activity
                 </h2>
             </header>
 
-            {isLoading ? (
+            {isPending ? (
                 <ActivitySkeleton />
             ) : isError ? (
-                <div role="alert" className="flex flex-col items-center gap-3 px-5 py-8 text-center">
+                <div role="alert" className="flex flex-col items-start gap-3 py-6">
                     <p className="text-sm text-zinc-600 dark:text-zinc-400">Couldn't load your recent activity.</p>
                     <Button
                         variant="secondary"
@@ -58,13 +51,13 @@ export function ActivitySection() {
                     </Button>
                 </div>
             ) : activitiesList.length === 0 ? (
-                <p className="px-5 py-8 text-center text-sm text-zinc-500 dark:text-zinc-400">
+                <p className="py-6 text-sm text-zinc-600 dark:text-zinc-400">
                     No activity yet. Adding, editing or deleting an application shows up here.
                 </p>
             ) : (
                 <ol className={rowsContainerClassName}>
                     {activitiesList.map((activity) => (
-                        <li key={activity.id} className="px-5 py-3">
+                        <li key={activity.id} className="py-3.5 pr-2">
                             <ActivityRow activity={activity} />
                         </li>
                     ))}

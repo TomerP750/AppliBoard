@@ -16,9 +16,9 @@ export function NavItemRow({ item, isCollapsed }: NavItemRowProps) {
             end={item.end ?? true}
             title={isCollapsed ? item.label : undefined}
             className={({ isActive }) =>
-                `group relative flex items-center rounded-lg py-2 text-sm font-medium transition ${isCollapsed ? "justify-center px-2" : "px-3"} ${isActive
-                    ? "before:absolute before:left-0 before:top-0 before:h-full before:w-0.5 before:bg-brand-primary bg-zinc-100 text-zinc-950 dark:bg-white/10 dark:text-white"
-                    : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-white/60 dark:hover:bg-white/5 dark:hover:text-white"
+                `group relative flex min-h-11 items-center rounded-lg text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-primary ${isCollapsed ? "justify-center px-2" : "px-3"} ${isActive
+                    ? "bg-brand-ink text-white dark:bg-brand-primary-strong"
+                    : "text-zinc-700 hover:bg-black/5 hover:text-zinc-950 dark:text-white/60 dark:hover:bg-white/5 dark:hover:text-white"
                 }`
             }
         >

@@ -9,7 +9,7 @@ import { NavItemRow } from "./NavItemRow";
 import { navItems } from "./navItems";
 
 const sidebarIconButtonClassName =
-    "cursor-pointer rounded-md p-2 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40 dark:text-white/60 dark:hover:bg-white/5 dark:hover:text-white";
+    "cursor-pointer rounded-md p-2 text-zinc-600 transition hover:bg-black/5 hover:text-zinc-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40 dark:text-white/60 dark:hover:bg-white/5 dark:hover:text-white";
 
 export function Sidebar() {
 
@@ -28,7 +28,7 @@ export function Sidebar() {
 
     return (
         <aside
-            className={`relative hidden h-screen shrink-0 border-r border-zinc-200 bg-white text-zinc-900 transition-[width] duration-200 md:block dark:border-white/10 dark:bg-dark-background dark:text-white ${isCollapsed ? "w-18" : "w-64"}`}
+            className={`sticky top-0 z-30 hidden h-screen shrink-0 border-r border-zinc-200 bg-light-background text-zinc-900 transition-[width] duration-200 md:block dark:border-white/10 dark:bg-dark-background dark:text-white ${isCollapsed ? "w-18" : "w-64"}`}
         >
 
             {/* Sits on the right border, half outside the sidebar. */}
@@ -58,7 +58,7 @@ export function Sidebar() {
                                 <img src={appliboardIcon} alt="" className="h-8 w-8" />
                                 <span>AppliBoard</span>
                             </h2>
-                            <p className="mt-1 truncate text-sm text-zinc-500 dark:text-white/40">
+                            <p className="mt-1 truncate text-sm text-zinc-600 dark:text-white/60">
                                 Job tracking dashboard
                             </p>
                         </div>
@@ -66,7 +66,7 @@ export function Sidebar() {
                 </div>
 
                 {/* Navigation */}
-                <nav className="flex flex-col gap-1 flex-1">
+                <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
                     {navItems.map((item) => (
                         <NavItemRow key={item.to} item={item} isCollapsed={isCollapsed} />
                     ))}

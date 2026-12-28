@@ -6,17 +6,12 @@ import { SegmentedControl, type SegmentedOption } from "../../../../shared/ui/Se
 import { useDailyActivity } from "../hooks/useDailyActivity";
 import type { AnalyticsRange } from "../models/AnalyticsRange";
 import { chartAxisTick, chartCursorStyle, chartTooltipStyle } from "../utils/chartTheme";
+import { parseLocalDate } from "../utils/parseLocalDate";
 
 const RANGE_OPTIONS: SegmentedOption<AnalyticsRange>[] = [
     { value: "7d", label: "7 days" },
     { value: "30d", label: "30 days" },
 ];
-
-/** "2026-11-29" as a local date. new Date("2026-11-29") would be UTC midnight and can show the day before. */
-function parseLocalDate(isoDate: string) {
-    const [year, month, day] = isoDate.split("-").map(Number);
-    return new Date(year, month - 1, day);
-}
 
 const weekdayFormat = new Intl.DateTimeFormat("en-US", { weekday: "short" });
 const monthDayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
@@ -51,17 +46,11 @@ export function ActivityChart() {
     const shownDayCount = chartData.length;
 
     return (
-        <section
-            aria-labelledby="activity-chart-heading"
-            className="rounded-xl border border-black/10 bg-white p-4 dark:border-white/10 dark:bg-dark-surface"
-        >
-            <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h2 id="activity-chart-heading" className="text-base font-semibold text-zinc-900 dark:text-white">Activity</h2>
-                    <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                        {shownDayCount > 0 ? `${totalSent} sent in the last ${shownDayCount} days` : "Applications sent and responses per day"}
-                    </p>
-                </div>
+        <section aria-labelledby="activity-chart-heading">
+            <header className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b-2 border-zinc-900 pb-3 dark:border-zinc-300">
+                <h2 id="activity-chart-heading" className="text-lg font-semibold tracking-tight text-zinc-950 dark:text-white">
+                    {shownDayCount > 0 ? `${totalSent} sent in the last ${shownDayCount} days` : "Activity"}
+                </h2>
                 <SegmentedControl options={RANGE_OPTIONS} value={range} onChange={setRange} ariaLabel="Time range" width="fit" />
             </header>
 
@@ -69,7 +58,7 @@ export function ActivityChart() {
                 <figcaption className="sr-only">Applications sent and responses per day for the last {shownDayCount} days</figcaption>
                 {isLoading ? (
                     <ChartMessage>Loading activity…</ChartMessage>
-                ) : isError ? (
+                ) : isError && !activity ? (
                     <ChartMessage>
                         <span role="alert">Couldn't load your activity.</span>
                         <Button variant="secondary" size="sm" loading={isFetching} leftIcon={<RotateCcw size={14} aria-hidden="true" />} onClick={() => refetch()}>
@@ -87,9 +76,15 @@ export function ActivityChart() {
                                 contentStyle={chartTooltipStyle}
                                 labelFormatter={(_, payload) => payload?.[0]?.payload.fullLabel ?? ""}
                             />
-                            <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 13 }} />
-                            <Bar name="Sent" dataKey="sent" fill="var(--color-brand-primary)" radius={[4, 4, 0, 0]} maxBarSize={32} />
-                            <Bar name="Responses" dataKey="responses" fill="var(--chart-responses)" radius={[4, 4, 0, 0]} maxBarSize={32} />
+                            <Legend
+                                iconType="square"
+                                iconSize={10}
+                                wrapperStyle={{ fontSize: 13 }}
+                                // Recharts colors the text like the bar, which is too light to read at this size.
+                                formatter={(name) => <span className="text-zinc-700 dark:text-zinc-300">{name}</span>}
+                            />
+                            <Bar name="Sent" dataKey="sent" fill="var(--color-brand-primary)" maxBarSize={48} />
+                            <Bar name="Responses" dataKey="responses" fill="var(--chart-responses)" maxBarSize={48} />
                         </BarChart>
                     </ResponsiveContainer>
                 )}

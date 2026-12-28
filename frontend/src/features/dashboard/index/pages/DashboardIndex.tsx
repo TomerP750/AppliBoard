@@ -1,56 +1,43 @@
-import { Activity, Briefcase, CalendarDays, MessageSquareReply } from "lucide-react";
+import { useState } from "react";
 import { useAuth } from "../../../authentication/contexts/AuthContext";
+import { useAnalytics } from "../../analytics/hooks/useAnalytics";
+import { CreateModal } from "../../applications/components/crud_modals/CreateModal";
 import { ActivitySection } from "../components/ActivitySection";
 import { DashboardGreeting } from "../components/DashboardGreeting";
 import { FollowUpList } from "../components/FollowUpList";
-import { StatTile } from "../components/StatTile";
-import { useFollowUpApplications } from "../hooks/useFollowUpApplications";
-import { previewDashboardStats, previewWeeklySentByDay } from "../utils/dashboardPreviewData";
+import { WeeklySentSection } from "../components/WeeklySentSection";
 
 
 export default function DashboardIndex() {
 
     const { user } = useAuth();
-    // Shares its cache with FollowUpList, so this doesn't send a second request.
-    const { data: followUps } = useFollowUpApplications();
-
-    // Sample values until the stats and week chart are wired to the analytics API.
-    const stats = previewDashboardStats;
+    const { data: analytics, isError, refetch } = useAnalytics();
+    const [addModalOpen, setAddModalOpen] = useState(false);
 
     return (
-        <section className="min-h-screen bg-zinc-50 p-6 pb-24 md:pb-6 dark:bg-dark-background">
-            <div className="mx-auto flex max-w-7xl flex-col gap-6">
+        <section className="min-h-screen bg-white pb-24 md:pb-0 dark:bg-dark-background">
 
-                <DashboardGreeting
-                    firstName={user?.firstName}
-                    sentThisWeekCount={stats.sentThisWeek}
-                    followUpCount={followUps?.totalCount}
-                    sentByDay={previewWeeklySentByDay}
-                />
+            <DashboardGreeting
+                firstName={user?.firstName}
+                analytics={analytics}
+                isError={isError}
+                onRetry={() => refetch()}
+                onAddApplication={() => setAddModalOpen(true)}
+            />
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <StatTile accent="neutral" label="Total applications" value={String(stats.totalApplications)} Icon={Briefcase} />
-                    <StatTile accent="indigo" label="Sent this week" value={String(stats.sentThisWeek)} Icon={CalendarDays} />
-                    {/* Sky matches the In Progress status color on the application cards. */}
-                    <StatTile accent="sky" label="In progress" value={String(stats.inProgress)} Icon={Activity} />
-                    <StatTile
-                        accent="emerald"
-                        label="Response rate"
-                        value={`${stats.responseRatePercent}%`}
-                        Icon={MessageSquareReply}
-                        progressPercent={stats.responseRatePercent}
-                        hint="got a reply"
-                    />
-                </div>
-
-                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-                    <div className="lg:col-span-2">
-                        <FollowUpList />
+            <div className="px-6 py-10 md:px-10">
+                <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-x-14 gap-y-12 lg:grid-cols-3">
+                    <div className="flex min-w-0 flex-col gap-12 lg:col-span-2">
+                        <FollowUpList hasNoApplications={analytics?.totalApplicationsSent === 0} />
+                        <WeeklySentSection />
                     </div>
                     <ActivitySection />
                 </div>
-
             </div>
+
+            {/* Mounted only while open, so the form starts empty every time. */}
+            {addModalOpen && <CreateModal isOpen onClose={() => setAddModalOpen(false)} />}
+
         </section>
     )
 }
