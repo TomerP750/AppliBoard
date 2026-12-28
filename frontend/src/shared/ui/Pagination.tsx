@@ -83,7 +83,7 @@ export function Pagination({
         const pageClasses = [
             "flex h-9 min-w-9 items-center justify-center border px-3 text-sm transition",
             isCurrent
-                ? "border-brand-primary bg-brand-primary text-white"
+                ? "border-brand-primary-strong bg-brand-primary-strong text-white"
                 : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800",
             onPageChange && !isCurrent ? "cursor-pointer" : "cursor-default",
         ]

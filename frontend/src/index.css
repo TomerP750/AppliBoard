@@ -4,12 +4,16 @@
 
 /* static: always emit these as CSS variables, so code can use var(--color-brand-*) (e.g. Recharts) even when no class uses the token. */
 @theme static {
-  --color-brand-primary: #6366f1;
-  /* indigo-600: white text ≈ 6.3:1 (AA). Use for filled buttons and small brand text. */
-  --color-brand-primary-strong: #4f46e5;
-  --color-brand-secondary: #38bdf8;
-  --color-brand-accent: #10b981;
+  /* White text is only ≈ 3.9:1 here: use for fills without text, borders, focus rings and icons. */
+  --color-brand-primary: #3e8c99;
+  /* White text ≈ 7.9:1 (AA). Use for filled buttons and small brand text on light backgrounds. */
+  --color-brand-primary-strong: #0e5a66;
+  --color-brand-secondary: #8cc3cb;
+  --color-brand-accent: #1e7a4a;
+  /* Deep petrol for hero sections and the active nav item, with white text. */
+  --color-brand-ink: #0a333b;
 
+  --color-light-background: #eff3f2;
   --color-dark-background: #070a12;
   --color-dark-surface: #0d111d;
 }
@@ -26,16 +30,19 @@
    color-scheme makes native UI (scrollbars, form controls) follow the app theme. */
 :root {
   color-scheme: light;
-  --chart-grid: #e4e4e7; /* zinc-200 */
+  --chart-grid: #d3dddc;
+  /* Differs from brand-primary (the "Sent" bars) in lightness, not only hue, in both themes. */
+  --chart-responses: var(--color-brand-ink);
 
   --field-background: #ffffff;
-  --field-border: #d4d4d8; /* zinc-300 */
-  --field-foreground: #18181b; /* zinc-900 */
+  --field-border: #7c9498; /* ≈ 3.2:1 on white, so field edges stay visible */
+  --field-foreground: #12262a;
 }
 
 .dark {
   color-scheme: dark;
   --chart-grid: #3f3f46; /* zinc-700 */
+  --chart-responses: #e2f5f6;
 
   /* A step lighter than dark-surface, so fields stand out on cards without looking grey. */
   --field-background: #141a29;

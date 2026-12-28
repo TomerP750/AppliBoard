@@ -89,7 +89,7 @@ export function ActivityChart() {
                             />
                             <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 13 }} />
                             <Bar name="Sent" dataKey="sent" fill="var(--color-brand-primary)" radius={[4, 4, 0, 0]} maxBarSize={32} />
-                            <Bar name="Responses" dataKey="responses" fill="var(--color-brand-accent)" radius={[4, 4, 0, 0]} maxBarSize={32} />
+                            <Bar name="Responses" dataKey="responses" fill="var(--chart-responses)" radius={[4, 4, 0, 0]} maxBarSize={32} />
                         </BarChart>
                     </ResponsiveContainer>
                 )}

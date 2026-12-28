@@ -122,7 +122,7 @@ export function PersonalDetailsForm() {
                     <Button
                         type="submit"
                         loading={isPending}
-                        className="rounded-lg bg-brand-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-primary/90 focus:outline-none focus:ring-2 focus:ring-brand-primary/40"
+                        className="rounded-lg bg-brand-primary-strong px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-primary-strong/90 focus:outline-none focus:ring-2 focus:ring-brand-primary/40"
                     >
                         Save Details
                     </Button>
