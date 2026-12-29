@@ -1,8 +1,12 @@
 import { NavLink, Outlet } from "react-router-dom";
-import appliboardIcon from "../../../assets/appliboard-icon.svg";
+import darkModeLogo from "../../../assets/appliboard-logo-dark-mode.svg";
+import lightModeLogo from "../../../assets/appliboard-logo-light-mode.svg";
+import { useTheme } from "../../../shared/context/ThemeContext";
 
 
 export function AuthPanel() {
+
+    const { theme } = useTheme();
 
     return (
         <main className="relative min-h-screen overflow-hidden bg-zinc-50 px-4 py-6 sm:px-6 lg:px-10 dark:bg-dark-background">
@@ -15,10 +19,9 @@ export function AuthPanel() {
             <div className="relative z-10">
                 <NavLink
                     to="/"
-                    className="inline-flex items-center gap-2.5 rounded-lg text-xl font-semibold tracking-tight text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40 md:text-2xl dark:text-white"
+                    className="inline-flex rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
                 >
-                    <img src={appliboardIcon} alt="" className="h-8 w-8 md:h-9 md:w-9" />
-                    AppliBoard
+                    <img src={theme === "dark" ? darkModeLogo : lightModeLogo} alt="AppliBoard" className="h-8 w-auto md:h-10" />
                 </NavLink>
             </div>
 

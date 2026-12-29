@@ -1,6 +1,8 @@
 import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import appliboardIcon from "../../../../assets/appliboard-icon.svg";
+import darkModeLogo from "../../../../assets/appliboard-logo-dark-mode.svg";
+import lightModeLogo from "../../../../assets/appliboard-logo-light-mode.svg";
+import appliboardIcon from "../../../../assets/favicon.webp";
 import { useTheme } from "../../../../shared/context/ThemeContext";
 import { Badge } from "../../../../shared/ui/Badge";
 import { useAuth } from "../../../authentication/contexts/AuthContext";
@@ -14,7 +16,7 @@ const sidebarIconButtonClassName =
 export function Sidebar() {
 
     const { user, logout } = useAuth();
-    const { setTheme } = useTheme();
+    const { theme, setTheme } = useTheme();
     const navigate = useNavigate();
     const { isCollapsed, toggleCollapsed } = useSidebarCollapsed();
 
@@ -54,9 +56,9 @@ export function Sidebar() {
                         <img src={appliboardIcon} alt="AppliBoard" className="h-9 w-9" />
                     ) : (
                         <div className="min-w-0">
-                            <h2 className="inline-flex items-center gap-2.5 text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-                                <img src={appliboardIcon} alt="" className="h-8 w-8" />
-                                <span>AppliBoard</span>
+                            <h2>
+                                {/* max-w-none: the logo gets clipped, not squashed, while the sidebar width animates. */}
+                                <img src={theme === "dark" ? darkModeLogo : lightModeLogo} alt="AppliBoard" className="h-9 w-auto max-w-none" />
                             </h2>
                             <p className="mt-1 truncate text-sm text-zinc-600 dark:text-white/60">
                                 Job tracking dashboard

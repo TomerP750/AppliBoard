@@ -25,8 +25,8 @@ Some of these are also enforced in `.claude/settings.json`; follow all of them r
 - Stay in scope: change only what the request needs. Mention unrelated issues instead of fixing them.
 - Follow existing patterns in neighboring code before inventing new ones.
 - If a request is ambiguous or has several reasonable designs, ask before writing a lot of code.
-- **After every code change, get an independent review before you report:**
-  0. For frontend UI changes, first run the `ui-validator` **skill** and apply its in-scope fixes, so the review below also covers them.
+- After a code change, check the changed lines yourself. For frontend UI changes, also run the `ui-validator` **skill** and apply its in-scope fixes.
+- **Run an independent review only when I ask for one**, even if an agent or skill description says to use it after a code change. When I ask:
   1. Run the `code-reviewer` **agent** (`.claude/agents/code-reviewer.md`). Brief it with the goal of the change in one or two sentences and the list of changed files, without your reasoning, so it reviews with a fresh context.
      - For any change to app code (`appliboard/src/main`, `frontend/src`), including refactors, also run the `bug-hunter` **agent** (`.claude/agents/bug-hunter.md`) in parallel with the same brief.
      - Skip the bug-hunter only when the change can't alter behavior: docs, config, tests, renames, copy text or pure styling. Say in the report when and why you skipped it.

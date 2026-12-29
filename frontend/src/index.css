@@ -1,3 +1,5 @@
+/* Must stay first: browsers ignore an @import that comes after other CSS, and Tailwind's import turns into CSS. */
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&display=swap");
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -61,7 +63,7 @@ textarea:-webkit-autofill {
 }
 
 body {
-  font-family: "Inter", sans-serif;
+  font-family: "Archivo", sans-serif;
 }
 
 @utility scrollbar-hide {
