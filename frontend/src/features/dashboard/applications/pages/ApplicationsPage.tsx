@@ -91,13 +91,11 @@ export default function ApplicationsPage() {
                             onClick={() => setIsFilterMenuOpen((prev) => !prev)}
                         >
                             Filter
-                            {/* Always takes its space (hidden at 0), so the button never changes width. */}
-                            <span
-                                aria-hidden={activeFilterCount === 0}
-                                className={`min-w-7 rounded-full bg-brand-primary/10 px-1.5 text-center text-xs font-semibold tabular-nums text-brand-primary-strong dark:bg-brand-primary/15 dark:text-indigo-300 ${activeFilterCount === 0 ? "invisible" : ""}`}
-                            >
-                                {activeFilterCount}
-                            </span>
+                            {activeFilterCount > 0 && (
+                                <span className="min-w-5 bg-brand-primary/10 px-1.5 text-center text-xs font-semibold tabular-nums text-brand-primary-strong dark:bg-brand-primary/15 dark:text-brand-secondary">
+                                    {activeFilterCount}
+                                </span>
+                            )}
                         </Button>
 
                         {isFilterMenuOpen && (
@@ -139,7 +137,7 @@ export default function ApplicationsPage() {
                     onClose={() => setAddModalOpen(false)}
                 />
 
-                <div className="mt-4 flex min-h-0 flex-1 flex-col overflow-hidden border-t-2 border-zinc-900 dark:border-zinc-300">
+                <div className="mt-14 flex min-h-0 flex-1 flex-col overflow-hidden border-t-2 border-zinc-900 dark:border-zinc-300">
                     {isLoading ? (
                         <LoadingPage fullScreen={false} className="flex-1" message="Loading applications..." />
                     ) : isError ? (
