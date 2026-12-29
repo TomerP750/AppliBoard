@@ -1,4 +1,4 @@
-import { ArrowLeft, CalendarDays } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { usePaginationMetadata } from "../../../../../shared/hooks/usePaginationMetadata";
@@ -26,18 +26,15 @@ export function AiSummaryHistoryPage() {
     };
 
     return (
-        <section className="min-h-screen bg-zinc-100 p-4 pb-28 dark:bg-dark-background sm:p-6 md:pb-8 lg:p-8">
-            <main className="mx-auto max-w-5xl">
-                <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <section className="min-h-screen bg-white px-6 py-8 pb-24 md:px-10 md:pb-10 dark:bg-dark-background">
+            <div className="mx-auto max-w-7xl">
+                <header className="flex flex-col gap-5 border-b-2 border-zinc-900 pb-5 lg:flex-row lg:items-end lg:justify-between dark:border-zinc-300">
                     <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-300">
+                        <h1 className="text-3xl font-bold tracking-tight text-zinc-950 dark:text-white">
                             Previous reviews
-                        </p>
-                        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">
-                            Your weekly reviews
                         </h1>
-                        <p className="mt-2 max-w-xl text-sm leading-6 text-zinc-500 dark:text-zinc-400">
-                            See how your application consistency has changed from week to week.
+                        <p className="mt-1.5 text-zinc-600 dark:text-zinc-400">
+                            How steadily you applied, week by week.
                         </p>
                     </div>
 
@@ -45,34 +42,35 @@ export function AiSummaryHistoryPage() {
                         variant="secondary"
                         leftIcon={<ArrowLeft className="size-4" aria-hidden="true" />}
                         onClick={goToCurrentReview}
-                        className="w-full sm:w-auto"
+                        className="min-h-11 self-start rounded-none! lg:self-auto"
                     >
                         This week's review
                     </Button>
-                </div>
+                </header>
 
                 {isLoading && <ReviewLoading label="Loading your reviews..." />}
 
                 {isError && !reviewPage && <ReviewLoadError message="Couldn't load your reviews." onRetry={() => refetch()} />}
 
                 {reviewPage && reviews.length === 0 && (
-                    <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-zinc-300 bg-white px-5 py-14 text-center dark:border-zinc-700 dark:bg-zinc-900/70">
-                        <CalendarDays className="size-6 text-indigo-600 dark:text-indigo-300" aria-hidden="true" />
-                        <p className="text-sm font-medium text-zinc-700 dark:text-zinc-200">No reviews yet</p>
-                        <p className="max-w-sm text-sm text-zinc-500 dark:text-zinc-400">
-                            Generate your first weekly review to start tracking your consistency.
+                    <div className="max-w-xl pt-8">
+                        <h2 className="text-xl font-bold tracking-tight text-zinc-950 dark:text-white">No reviews yet</h2>
+                        <p className="mt-2 leading-7 text-zinc-600 dark:text-zinc-400">
+                            Your weekly reviews show up here once you've run the first one.
                         </p>
-                        <Button variant="primary" onClick={goToCurrentReview}>
+                        <Button onClick={goToCurrentReview} className="mt-5 min-h-11 rounded-none!">
                             Go to this week's review
                         </Button>
                     </div>
                 )}
 
                 {reviews.length > 0 && (
-                    <div className="grid grid-cols-1 gap-4">
-                        {reviews.map((review) => (
-                            <SummaryHistoryCard key={review.id} review={review} />
-                        ))}
+                    <>
+                        <div className="divide-y divide-zinc-200 dark:divide-white/10">
+                            {reviews.map((review) => (
+                                <SummaryHistoryCard key={review.id} review={review} />
+                            ))}
+                        </div>
 
                         {totalPages > 1 && (
                             <Pagination
@@ -88,9 +86,9 @@ export function AiSummaryHistoryPage() {
                                 pageSizeOptions={[10, 20, 50]}
                             />
                         )}
-                    </div>
+                    </>
                 )}
-            </main>
+            </div>
         </section>
     );
 }

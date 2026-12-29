@@ -1,8 +1,7 @@
-import { AlertCircle, Loader2, RotateCcw } from "lucide-react";
+import { Loader2, RotateCcw } from "lucide-react";
 import { Button } from "../../../../../shared/ui/Button";
 
-const cardClasses =
-    "flex flex-col items-center justify-center gap-3 rounded-3xl border border-zinc-200/80 bg-white px-5 py-14 text-center shadow-sm dark:border-white/8 dark:bg-zinc-900/70 dark:shadow-none";
+const containerClasses = "flex flex-col items-center justify-center gap-3 px-5 py-20 text-center";
 
 type ReviewLoadingProps = {
     label: string;
@@ -10,8 +9,8 @@ type ReviewLoadingProps = {
 
 export function ReviewLoading({ label }: ReviewLoadingProps) {
     return (
-        <div className={cardClasses} role="status">
-            <Loader2 className="size-6 animate-spin text-indigo-600 dark:text-indigo-300" aria-hidden="true" />
+        <div className={containerClasses} role="status">
+            <Loader2 className="size-6 animate-spin text-brand-primary" aria-hidden="true" />
             <p className="text-sm font-medium text-zinc-600 dark:text-zinc-300">{label}</p>
         </div>
     );
@@ -24,12 +23,15 @@ type ReviewLoadErrorProps = {
 
 export function ReviewLoadError({ message, onRetry }: ReviewLoadErrorProps) {
     return (
-        <div className={cardClasses} role="alert">
-            <span className="grid size-10 place-items-center rounded-xl bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300">
-                <AlertCircle className="size-5" aria-hidden="true" />
-            </span>
-            <p className="text-sm font-medium text-zinc-700 dark:text-zinc-200">{message}</p>
-            <Button variant="secondary" leftIcon={<RotateCcw className="size-4" aria-hidden="true" />} onClick={onRetry}>
+        <div className={containerClasses} role="alert">
+            <p className="font-semibold text-zinc-900 dark:text-white">{message}</p>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">Check your connection and try again.</p>
+            <Button
+                variant="secondary"
+                leftIcon={<RotateCcw className="size-4" aria-hidden="true" />}
+                onClick={onRetry}
+                className="min-h-11 rounded-none!"
+            >
                 Try again
             </Button>
         </div>

@@ -9,27 +9,24 @@ type CvFormSectionProps = {
     children: ReactNode;
 };
 
-/** One card of a CV form, with a header and its fields. */
+/** One section of a CV form, with a header and its fields. The page draws the lines between sections. */
 export function CvFormSection({ title, description, action, children }: CvFormSectionProps) {
     const titleId = useId();
 
     return (
-        <section
-            aria-labelledby={title ? titleId : undefined}
-            className="rounded-xl border border-zinc-200 bg-white dark:border-white/10 dark:bg-dark-surface"
-        >
+        <section aria-labelledby={title ? titleId : undefined}>
             {title && (
-                <header className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-200 px-5 py-4 dark:border-white/10 sm:px-6">
+                <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0">
-                        <h3 id={titleId} className="text-base font-semibold text-zinc-900 dark:text-white">{title}</h3>
+                        <h2 id={titleId} className="text-lg font-bold tracking-tight text-zinc-950 dark:text-white">{title}</h2>
                         {description && (
-                            <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">{description}</p>
+                            <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{description}</p>
                         )}
                     </div>
                     {action}
                 </header>
             )}
-            <div className="p-5 sm:p-6">{children}</div>
+            {children}
         </section>
     );
 }

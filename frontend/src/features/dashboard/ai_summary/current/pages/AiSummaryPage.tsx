@@ -10,8 +10,8 @@ export function AiSummaryPage() {
     const { generateReview, isGenerating } = useGenerateWeeklyReview();
 
     return (
-        <section className="min-h-screen bg-zinc-100 p-4 pb-28 dark:bg-dark-background sm:p-6 md:pb-8 lg:p-8">
-            <main className="mx-auto max-w-5xl space-y-5 sm:space-y-6">
+        <section className="min-h-screen bg-white px-6 py-8 pb-24 md:px-10 md:pb-10 dark:bg-dark-background">
+            <div className="mx-auto max-w-7xl">
                 {isLoading && <ReviewLoading label="Loading your weekly review..." />}
 
                 {isError && !reviewStatus && (
@@ -35,7 +35,7 @@ export function AiSummaryPage() {
                             : <AnalysisSummary review={reviewStatus.review} />}
                     </>
                 )}
-            </main>
+            </div>
         </section>
     );
 }

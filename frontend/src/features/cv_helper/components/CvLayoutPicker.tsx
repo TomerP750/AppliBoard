@@ -1,5 +1,4 @@
 import { useId } from "react";
-import { CheckCircle2 } from "lucide-react";
 import { CvColumnLayout } from "../models/CvColumnLayout";
 
 type LayoutOption = {
@@ -21,13 +20,11 @@ const layoutOptions: LayoutOption[] = [
     },
 ];
 
-const skeletonLineClassName = "h-1 rounded-full bg-zinc-200 dark:bg-white/15";
-
 function TextLines({ count }: { count: number }) {
     return (
         <div className="flex flex-col gap-1">
             {Array.from({ length: count }, (_, index) => (
-                <div key={index} className={`${skeletonLineClassName} ${index % 2 === 0 ? "w-full" : "w-3/4"}`} />
+                <div key={index} className={`h-1 bg-zinc-300 dark:bg-white/20 ${index % 2 === 0 ? "w-full" : "w-3/4"}`} />
             ))}
         </div>
     );
@@ -38,11 +35,11 @@ function LayoutThumbnail({ layout }: { layout: CvColumnLayout }) {
     const isSplit = layout === CvColumnLayout.SPLIT_COLUMN;
 
     return (
-        <div aria-hidden="true" className="flex h-14 w-11 shrink-0 flex-col gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 p-1.5 dark:border-white/10 dark:bg-white/5">
-            <div className="h-1.5 w-3/5 rounded-full bg-zinc-300 transition-colors group-has-checked:bg-brand-primary/70 dark:bg-white/25" />
+        <div aria-hidden="true" className="flex h-14 w-11 shrink-0 flex-col gap-1.5 border border-zinc-300 bg-white p-1.5 dark:border-white/20 dark:bg-dark-surface">
+            <div className="h-1.5 w-3/5 bg-zinc-400 transition-colors group-has-checked:bg-brand-primary dark:bg-white/30 dark:group-has-checked:bg-brand-primary" />
             {isSplit ? (
                 <div className="grid flex-1 grid-cols-[1fr_2fr] gap-1">
-                    <div className="rounded-sm bg-zinc-200/70 dark:bg-white/10" />
+                    <div className="bg-zinc-200 dark:bg-white/10" />
                     <TextLines count={4} />
                 </div>
             ) : (
@@ -63,42 +60,31 @@ export function CvLayoutPicker({ value: selectedLayout, onChange: setSelectedLay
 
     return (
         <fieldset className="min-w-0">
-            <legend className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">CV layout</legend>
+            <legend className="text-lg font-bold tracking-tight text-zinc-950 dark:text-white">CV layout</legend>
 
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                {layoutOptions.map(({ value, label, description }) => {
-                    const isSelected = selectedLayout === value;
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {layoutOptions.map(({ value, label, description }) => (
+                    <label
+                        key={value}
+                        className="group relative flex cursor-pointer items-center gap-4 border border-field-border p-3 transition-colors hover:bg-zinc-50 has-checked:border-brand-primary-strong has-checked:bg-brand-primary/10 has-checked:ring-1 has-checked:ring-inset has-checked:ring-brand-primary-strong has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-primary dark:hover:bg-white/5 dark:has-checked:border-brand-secondary dark:has-checked:bg-brand-primary/20 dark:has-checked:ring-brand-secondary"
+                    >
+                        <input
+                            type="radio"
+                            name={groupName}
+                            value={value}
+                            checked={selectedLayout === value}
+                            onChange={() => setSelectedLayout(value)}
+                            className="sr-only"
+                        />
 
-                    return (
-                        <label
-                            key={value}
-                            className="group relative flex cursor-pointer items-center gap-3 rounded-lg border border-zinc-200 bg-white p-2.5 pr-9 transition-colors hover:border-zinc-300 has-checked:border-brand-primary has-checked:bg-brand-primary/5 has-checked:ring-1 has-checked:ring-brand-primary has-focus-visible:ring-2 has-focus-visible:ring-brand-primary/50 dark:border-white/10 dark:bg-dark-surface dark:hover:border-white/20 dark:has-checked:border-brand-primary dark:has-checked:bg-brand-primary/10"
-                        >
-                            <input
-                                type="radio"
-                                name={groupName}
-                                value={value}
-                                checked={isSelected}
-                                onChange={() => setSelectedLayout(value)}
-                                className="sr-only"
-                            />
+                        <LayoutThumbnail layout={value} />
 
-                            <LayoutThumbnail layout={value} />
-
-                            <span className="min-w-0">
-                                <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-50">{label}</span>
-                                <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">{description}</span>
-                            </span>
-
-                            {isSelected && (
-                                <CheckCircle2
-                                    aria-hidden="true"
-                                    className="absolute right-3 top-1/2 size-4 -translate-y-1/2 text-brand-primary-strong dark:text-indigo-300"
-                                />
-                            )}
-                        </label>
-                    );
-                })}
+                        <span className="min-w-0 text-sm">
+                            <span className="block font-semibold text-zinc-950 dark:text-white">{label}</span>
+                            <span className="mt-0.5 block text-zinc-600 dark:text-zinc-400">{description}</span>
+                        </span>
+                    </label>
+                ))}
             </div>
         </fieldset>
     );

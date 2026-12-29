@@ -38,8 +38,8 @@ export default function AdjustCvPage() {
             <FormProvider {...form}>
                 <form noValidate onSubmit={form.handleSubmit(handleValidRequest)} className="flex min-h-0 flex-1 flex-col gap-4">
                     {/* The fields scroll inside the page; the submit footer stays in view. */}
-                    <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-0.5">
-                        <div className="grid gap-5 md:grid-cols-2">
+                    <div className="-mx-1 min-h-0 flex-1 divide-y divide-zinc-200 overflow-y-auto px-1 *:py-8 *:first:pt-3 dark:divide-white/10">
+                        <div className="grid gap-10 lg:grid-cols-2">
                             <Controller
                                 control={form.control}
                                 name="cvPdf"
@@ -60,7 +60,7 @@ export default function AdjustCvPage() {
                             </div>
                         </CvFormSection>
                     </div>
-                    <div className="shrink-0">
+                    <div className="flex shrink-0 border-t border-zinc-200 pt-4 dark:border-white/10">
                         <CvReviewPreview submitLabel="Adjust CV" />
                     </div>
                 </form>

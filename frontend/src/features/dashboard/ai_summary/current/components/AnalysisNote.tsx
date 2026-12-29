@@ -1,25 +1,27 @@
 import type { ReviewNoteDto } from "../models/ReviewNoteDto";
+import type { ReviewNoteType } from "../models/ReviewNoteType";
 import { reviewNoteStyles } from "../../shared/utils/reviewNoteStyles";
 
-type AnalysisNoteProps = {
-    note: ReviewNoteDto;
+type AnalysisNoteGroupProps = {
+    type: ReviewNoteType;
+    notes: ReviewNoteDto[];
 };
 
-export function AnalysisNote({ note }: AnalysisNoteProps) {
-    const style = reviewNoteStyles[note.type];
-    const Icon = style.icon;
+/** All notes of one type under a shared title. */
+export function AnalysisNoteGroup({ type, notes }: AnalysisNoteGroupProps) {
+    const { label, icon: Icon, iconStyle } = reviewNoteStyles[type];
 
     return (
-        <li className={`flex items-start gap-4 rounded-2xl border p-4 ${style.container}`}>
-            <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${style.iconStyle}`}>
-                <Icon className="size-4.5" strokeWidth={1.8} aria-hidden="true" />
-            </span>
-            <div>
-                <h3 className={`text-xs font-semibold uppercase tracking-[0.14em] ${style.labelStyle}`}>
-                    {style.label}
-                </h3>
-                <p className="mt-1.5 text-sm leading-6 text-zinc-700 dark:text-zinc-300">{note.content}</p>
-            </div>
-        </li>
+        <section className="border-t border-zinc-300 pt-4 dark:border-white/20">
+            <h2 className="flex items-center gap-2 font-bold text-zinc-950 dark:text-white">
+                <Icon className={`size-4.5 shrink-0 ${iconStyle}`} aria-hidden="true" />
+                {label}
+            </h2>
+            <ul className="mt-3 space-y-3 text-sm leading-6 text-zinc-700 dark:text-zinc-300">
+                {notes.map((note, index) => (
+                    <li key={index}>{note.content}</li>
+                ))}
+            </ul>
+        </section>
     );
 }

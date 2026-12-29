@@ -39,13 +39,13 @@ export function CvUploadCard({ file, onFileChange, error }: CvUploadCardProps) {
             />
             <label
                 htmlFor={inputId}
-                className={`flex min-h-48 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-4 py-8 text-center transition-colors hover:border-brand-primary hover:bg-brand-primary/5 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-primary/40 dark:hover:bg-brand-primary/10 ${error ? "border-red-500" : "border-zinc-300 dark:border-white/15"}`}
+                className={`flex min-h-56 cursor-pointer flex-col items-center justify-center border border-dashed px-4 py-8 text-center transition-colors hover:border-brand-primary hover:bg-brand-primary/5 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-primary dark:hover:bg-brand-primary/10 ${error ? "border-red-500" : "border-zinc-400 dark:border-white/30"}`}
             >
                 <Upload aria-hidden="true" className="size-6 text-zinc-500 dark:text-zinc-400" />
-                <span className="mt-4 inline-flex min-h-10 items-center rounded-lg bg-brand-primary-strong px-4 text-sm font-medium text-white">
+                <span className="mt-4 inline-flex min-h-11 items-center bg-brand-primary-strong px-5 text-sm font-medium text-white">
                     {file ? "Replace CV" : "Upload CV"}
                 </span>
-                <span id={`${inputId}-hint`} className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">PDF only · Select from your device</span>
+                <span id={`${inputId}-hint`} className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">PDF only, from your device</span>
             </label>
 
             {error && (
@@ -54,13 +54,13 @@ export function CvUploadCard({ file, onFileChange, error }: CvUploadCardProps) {
 
             <div role="status">
                 {file && (
-                    <div className="mt-3 flex items-center gap-3 rounded-lg bg-zinc-50 pl-3 dark:bg-white/5">
-                        <FileText aria-hidden="true" className="size-5 shrink-0 text-brand-primary-strong dark:text-indigo-300" />
+                    <div className="mt-3 flex items-center gap-3 bg-brand-primary/10 py-1 pl-3 dark:bg-brand-primary/15">
+                        <FileText aria-hidden="true" className="size-5 shrink-0 text-brand-primary-strong dark:text-brand-secondary" />
                         <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-medium text-zinc-800 dark:text-zinc-100" title={file.name}>{file.name}</p>
-                            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{formatFileSize(file.size)}</p>
+                            <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">{formatFileSize(file.size)}</p>
                         </div>
-                        <Button variant="ghost" size="sm" className="min-h-11 min-w-11 shrink-0" aria-label="Remove selected CV" onClick={clearFile}>
+                        <Button variant="ghost" size="sm" className="min-h-11 min-w-11 shrink-0 rounded-none!" aria-label="Remove selected CV" onClick={clearFile}>
                             <X aria-hidden="true" className="size-4" />
                         </Button>
                     </div>

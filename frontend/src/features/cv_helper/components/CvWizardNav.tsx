@@ -11,28 +11,30 @@ type CvWizardNavProps = {
 
 /** Back and Next for the wizard. On the last step, Next becomes the form's submit button. */
 export function CvWizardNav({ isFirstStep, isLastStep, submitLabel, onBack }: CvWizardNavProps) {
-    if (isLastStep) {
-        return (
-            <div className="flex flex-col gap-3">
-                <CvReviewPreview submitLabel={submitLabel} />
-                <Button variant="ghost" className="self-start" leftIcon={<ArrowLeft size={16} aria-hidden="true" />} onClick={onBack}>
-                    Back
-                </Button>
-            </div>
-        );
-    }
-
     return (
-        <div className="flex items-center justify-between gap-3">
-            {isFirstStep ? <span /> : (
-                <Button variant="secondary" leftIcon={<ArrowLeft size={16} aria-hidden="true" />} onClick={onBack}>
+        <div className={`flex gap-3 ${isLastStep ? "flex-col sm:flex-row sm:items-center sm:gap-6" : "items-center"}`}>
+            {!isFirstStep && (
+                <Button
+                    variant="secondary"
+                    leftIcon={<ArrowLeft size={16} aria-hidden="true" />}
+                    onClick={onBack}
+                    className="min-h-11 shrink-0 self-start rounded-none! sm:self-auto"
+                >
                     Back
                 </Button>
             )}
-            {/* A submit button, so Enter in a field also moves on; the form decides whether it's "next" or "submit". */}
-            <Button type="submit" rightIcon={<ArrowRight size={16} aria-hidden="true" />}>
-                Next
-            </Button>
+            {isLastStep ? (
+                <CvReviewPreview submitLabel={submitLabel} />
+            ) : (
+                // A submit button, so Enter in a field also moves on; the form decides whether it's "next" or "submit".
+                <Button
+                    type="submit"
+                    rightIcon={<ArrowRight size={16} aria-hidden="true" />}
+                    className="ml-auto min-h-11 min-w-32 rounded-none!"
+                >
+                    Next
+                </Button>
+            )}
         </div>
     );
 }

@@ -10,11 +10,11 @@ export function CvReviewPreview({ submitLabel }: CvReviewPreviewProps) {
     const noteId = useId();
 
     return (
-        <div className="flex flex-col gap-4 rounded-xl border border-zinc-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 dark:border-white/10 dark:bg-dark-surface">
+        <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
             <p id={noteId} className="max-w-xl text-sm leading-6 text-zinc-600 dark:text-zinc-400">
                 This form isn't connected to CV generation yet. Submitting checks that every required field is filled in.
             </p>
-            <Button type="submit" aria-describedby={noteId} className="min-h-11 shrink-0">{submitLabel}</Button>
+            <Button type="submit" aria-describedby={noteId} className="min-h-11 min-w-32 shrink-0 rounded-none!">{submitLabel}</Button>
         </div>
     );
 }

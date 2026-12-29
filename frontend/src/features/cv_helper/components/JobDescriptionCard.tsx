@@ -36,14 +36,15 @@ export function JobDescriptionCard({ isRequired }: JobDescriptionCardProps) {
                     ? { required: "Paste the job description", validate: isNotBlank }
                     : undefined)}
             />
-            <div className="mt-3 flex min-h-8 items-center justify-between gap-3">
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="mt-1 flex items-center justify-between gap-3">
+                <p className="text-sm text-zinc-600 dark:text-zinc-400">
                     {description.length.toLocaleString()} / {CV_FIELD_LIMITS.jobListingDescription.toLocaleString()} characters
                 </p>
                 <Button
                     variant="ghost"
                     size="sm"
                     disabled={!description}
+                    className="min-h-11 rounded-none!"
                     onClick={() => setValue("jobListingDescription", "", { shouldValidate: false })}
                 >
                     Clear text

@@ -6,13 +6,11 @@ type TrendBadgeProps = {
 };
 
 export function TrendBadge({ trend }: TrendBadgeProps) {
-    const { label, icon: Icon, container, iconStyle } = getTrendStyle(trend);
+    const { label, icon: Icon, iconStyle } = getTrendStyle(trend);
 
     return (
-        <span
-            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold ${container}`}
-        >
-            <Icon className={`size-4 ${iconStyle}`} strokeWidth={2} aria-hidden="true" />
+        <span className="inline-flex items-center gap-2">
+            <Icon className={`size-4 ${iconStyle}`} aria-hidden="true" />
             {label}
         </span>
     );

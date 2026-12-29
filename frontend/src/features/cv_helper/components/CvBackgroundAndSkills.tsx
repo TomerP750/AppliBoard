@@ -50,16 +50,16 @@ function TechnologiesInput({ technologies, onChange }: TechnologiesInputProps) {
                     {technologies.map((technology) => (
                         <li
                             key={technology}
-                            className="inline-flex items-center gap-1 rounded-full bg-brand-primary/10 py-1 pl-3 pr-1 text-sm font-medium text-brand-primary-strong dark:bg-brand-primary/15 dark:text-indigo-300"
+                            className="inline-flex items-center gap-1 bg-brand-primary/10 pl-3 text-sm font-medium text-brand-primary-strong dark:bg-brand-primary/20 dark:text-brand-secondary"
                         >
                             {technology}
                             <button
                                 type="button"
                                 aria-label={`Remove ${technology}`}
                                 onClick={() => onChange(technologies.filter((existing) => existing !== technology))}
-                                className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full hover:bg-brand-primary/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+                                className="inline-flex size-8 cursor-pointer items-center justify-center hover:bg-brand-primary/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
                             >
-                                <XIcon size={12} aria-hidden="true" />
+                                <XIcon size={14} aria-hidden="true" />
                             </button>
                         </li>
                     ))}

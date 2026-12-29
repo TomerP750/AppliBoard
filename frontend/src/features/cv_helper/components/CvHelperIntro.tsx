@@ -1,12 +1,10 @@
 export function CvHelperIntro() {
     return (
-        <div>
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                <span className="bg-linear-to-r from-indigo-700 to-sky-700 bg-clip-text text-transparent dark:from-indigo-300 dark:to-sky-300 forced-colors:bg-none forced-colors:text-[CanvasText]">Prepare your CV</span>
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
-                Create a new version or tailor an existing CV to a job description.
+        <header className="border-b-2 border-zinc-900 pb-5 dark:border-zinc-300">
+            <h1 className="text-3xl font-bold tracking-tight text-zinc-950 dark:text-white">CV helper</h1>
+            <p className="mt-1.5 text-zinc-600 dark:text-zinc-400">
+                Write a new CV, or adjust the one you have to a job.
             </p>
-        </div>
+        </header>
     );
 }
