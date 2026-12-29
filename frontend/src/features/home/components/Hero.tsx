@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import darkModeLogo from "../../../assets/appliboard-logo-dark-mode.svg";
+import { BackgroundSteps } from "../../../shared/ui/BackgroundSteps";
 
 type PipelineStage = {
     label: string;
@@ -16,17 +17,6 @@ const PIPELINE_STAGES: PipelineStage[] = [
     { label: "Interview", barCount: 4, heightClassName: "h-[72%]", barClassName: "bg-white" },
     { label: "Accepted", barCount: 2, heightClassName: "h-full", barClassName: "bg-emerald-400" },
 ];
-
-/** Wide steps that climb like the bars. They overlap, so the background gets lighter with each step. */
-function BackgroundSteps() {
-    return (
-        <div aria-hidden="true" className="absolute inset-0 -z-10">
-            <div className="absolute bottom-0 left-[28%] right-0 h-[42%] bg-brand-primary/15" />
-            <div className="absolute bottom-0 left-[54%] right-0 h-[72%] bg-brand-primary/15" />
-            <div className="absolute bottom-0 left-[76%] right-0 h-full bg-brand-primary/15" />
-        </div>
-    );
-}
 
 function PipelineIllustration() {
     return (
@@ -65,7 +55,8 @@ function PipelineIllustration() {
                         <span className="font-semibold tabular-nums text-white">{barCount}</span>
                     </span>
                 ))}
-            </div>        </div>
+            </div>
+        </div>
     );
 }
 

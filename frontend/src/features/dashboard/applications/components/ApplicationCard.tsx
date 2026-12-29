@@ -122,6 +122,7 @@ export function ApplicationCard({ application }: ApplicationCardProps) {
 
                 <DeleteModal
                     applicationId={application.id}
+                    applicationName={application.name}
                     isOpen={deleteModalOpen}
                     onClose={() => setDeleteModalOpen(false)}
                 />

@@ -39,21 +39,27 @@ const STAGE_STYLES: Record<Status, StageStyle> = {
     },
 };
 
-/** The status as four climbing bars and its name. */
-export function ApplicationStage({ status }: { status: Status }) {
-    const { reachedBarCount, barClassName, labelClassName } = STAGE_STYLES[status];
+/** The status as four climbing bars. Decorative, so always show the status name next to it. */
+export function StageBars({ status }: { status: Status }) {
+    const { reachedBarCount, barClassName } = STAGE_STYLES[status];
 
     return (
+        <span aria-hidden="true" className="flex h-4 shrink-0 items-end gap-0.5">
+            {BAR_HEIGHT_CLASS_NAMES.map((heightClassName, index) => (
+                <span
+                    key={heightClassName}
+                    className={`w-1 ${heightClassName} ${index < reachedBarCount ? barClassName : "bg-zinc-200 dark:bg-white/15"}`}
+                />
+            ))}
+        </span>
+    );
+}
+
+export function ApplicationStage({ status }: { status: Status }) {
+    return (
         <span className="flex items-center gap-3">
-            <span aria-hidden="true" className="flex h-4 shrink-0 items-end gap-0.5">
-                {BAR_HEIGHT_CLASS_NAMES.map((heightClassName, index) => (
-                    <span
-                        key={heightClassName}
-                        className={`w-1 ${heightClassName} ${index < reachedBarCount ? barClassName : "bg-zinc-200 dark:bg-white/15"}`}
-                    />
-                ))}
-            </span>
-            <span className={labelClassName}>{toTitleCase(status)}</span>
+            <StageBars status={status} />
+            <span className={STAGE_STYLES[status].labelClassName}>{toTitleCase(status)}</span>
         </span>
     );
 }

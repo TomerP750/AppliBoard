@@ -1,19 +1,10 @@
 import { Link } from "react-router-dom";
 import { toTitleCase } from "../../../../shared/util/toTitleCase";
-import { Status } from "../../applications/models/Status";
+import { Status, STATUS_ORDER } from "../../applications/models/Status";
 
 type StatusBreakdownProps = {
     countByStatus: Record<Status, number>;
 };
-
-// In the order an application moves forward.
-const STATUS_ORDER = [
-    Status.PENDING,
-    Status.IN_PROGRESS,
-    Status.INTERVIEW_SCHEDULED,
-    Status.ACCEPTED,
-    Status.REJECTED,
-];
 
 const keyFigureClassName = "text-4xl sm:text-5xl font-bold leading-none tracking-tight tabular-nums text-zinc-950 dark:text-white";
 const keyFigureLabelClassName = "text-sm text-zinc-600 dark:text-zinc-400";
