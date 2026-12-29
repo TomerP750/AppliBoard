@@ -1,3 +1,2 @@
-// Inputs sit a step darker than the auth card: the page background in each theme.
-// "!" is needed because the shared Input already sets its own background.
-export const AUTH_INPUT_CLASS_NAME = "bg-zinc-50! dark:bg-dark-background!";
+// "!" is needed because the shared Input already sets its own corner radius.
+export const AUTH_INPUT_CLASS_NAME = "min-h-11 rounded-none!";

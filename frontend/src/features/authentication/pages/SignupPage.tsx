@@ -94,13 +94,13 @@ export function SignupPage() {
                     label="Password"
                     {...register("password", {
                         required: "Password is required",
-                        minLength: { value: 6, message: "Password must be at least 6 characters" },
+                        minLength: { value: 8, message: "Password must be at least 8 characters" },
                     })}
                     required
                     placeholder="Create a password"
                     autoComplete="new-password"
                     className={AUTH_INPUT_CLASS_NAME}
-                    helperText="At least 6 characters"
+                    helperText="At least 8 characters"
                     error={errors.password?.message?.toString()}
                 />
 
@@ -108,7 +108,10 @@ export function SignupPage() {
                     id="confirmPassword"
                     type="password"
                     label="Confirm password"
-                    {...register("confirmPassword", { required: "Please confirm your password" })}
+                    {...register("confirmPassword", {
+                        required: "Please confirm your password",
+                        validate: (value, { password }) => value === password || "Passwords don't match",
+                    })}
                     required={true}
                     placeholder="Re-enter your password"
                     autoComplete="new-password"
