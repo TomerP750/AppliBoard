@@ -1,5 +1,4 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { UserIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../../../../shared/ui/Button";
@@ -11,7 +10,9 @@ import type { UserDto } from "../../../../shared/models/UserDto";
 import { toast } from "react-toastify";
 import type { AxiosError } from "axios";
 import type { ApiErrorResponse } from "../../../../shared/models/ApiErrorResponse";
+import { SettingsSection } from "./SettingsSection";
 
+const fieldClassName = "min-h-11 rounded-none!";
 
 export function PersonalDetailsForm() {
 
@@ -40,47 +41,40 @@ export function PersonalDetailsForm() {
     });
 
     return (
-        <section className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-dark-surface sm:p-6">
-
-            {/* Title */}
-
-                <header className="flex flex-col mb-6">
-                    <h2 className="inline-flex items-center gap-2 text-xl font-semibold text-zinc-900 dark:text-zinc-100">
-                        <UserIcon className="h-5 w-5" />
-                        <span>Personal Details</span>
-                    </h2>
-                    <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                        Update your name and account email address.
-                    </p>
-                </header>
-
+        <SettingsSection
+            title="Personal details"
+            description="Your name, email and picture. Fill in only what you want to change."
+        >
             <form onSubmit={handleSubmit(handleUpdateUser)} className="flex flex-col gap-5">
-                
-                <div className="flex items-center gap-2">
-                    {/* Avatar url input */}
+
+                <div className="flex items-center gap-4">
                     <Badge
                         firstName={user?.firstName}
                         lastName={user?.lastName}
                         avatarUrl={user?.avatarUrl}
                         size="lg"
-                        className="rounded-xl" />
-
-                    <Input
-                        label="Avatar URL"
-                        type="text"
-                        placeholder="Enter your avatar URL"
-                        autoComplete="avatar-url"
-                        error={errors.avatarUrl?.message?.toString()}
-                        {...register("avatarUrl")}
                     />
+
+                    <div className="min-w-0 flex-1">
+                        <Input
+                            label="Picture URL"
+                            type="text"
+                            placeholder="Enter a link to your picture"
+                            autoComplete="avatar-url"
+                            className={fieldClassName}
+                            error={errors.avatarUrl?.message?.toString()}
+                            {...register("avatarUrl")}
+                        />
+                    </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div className="grid items-start gap-5 sm:grid-cols-2">
                     <Input
-                        label="First Name"
+                        label="First name"
                         type="text"
                         placeholder="Enter your first name"
                         autoComplete="given-name"
+                        className={fieldClassName}
                         error={errors.firstName?.message?.toString()}
                         {...register("firstName", {
                             pattern: {
@@ -90,10 +84,11 @@ export function PersonalDetailsForm() {
                         })}
                     />
                     <Input
-                        label="Last Name"
+                        label="Last name"
                         type="text"
                         placeholder="Enter your last name"
                         autoComplete="family-name"
+                        className={fieldClassName}
                         error={errors.lastName?.message?.toString()}
                         {...register("lastName", {
                             pattern: {
@@ -109,6 +104,7 @@ export function PersonalDetailsForm() {
                     type="email"
                     placeholder="name@example.com"
                     autoComplete="email"
+                    className={fieldClassName}
                     error={errors.email?.message?.toString()}
                     {...register("email", {
                         pattern: {
@@ -118,17 +114,10 @@ export function PersonalDetailsForm() {
                     })}
                 />
 
-                <div className="flex justify-end pt-2">
-                    <Button
-                        type="submit"
-                        loading={isPending}
-                        className="rounded-lg bg-brand-primary-strong px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-primary-strong/90 focus:outline-none focus:ring-2 focus:ring-brand-primary/40"
-                    >
-                        Save Details
-                    </Button>
-                </div>
+                <Button type="submit" loading={isPending} className="min-h-11 min-w-36 self-start rounded-none!">
+                    Save details
+                </Button>
             </form>
-
-        </section>
+        </SettingsSection>
     );
 }

@@ -1,48 +1,21 @@
-import { NavLink, Outlet } from "react-router-dom";
-
-
-const linkClasses = "focus:outline-none! focus:ring-0! relative inline-flex shrink-0 items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-zinc-500 transition hover:text-zinc-900 focus:outline-none focus:ring-2 focus:ring-brand-primary/30 dark:text-zinc-400 dark:hover:text-white";
-
-
-const getLinkClasses = ({ isActive }: { isActive: boolean }) => [
-    linkClasses,
-    isActive
-        ? "dark:text-white! after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-brand-primary dark:text-white"
-        : "",
-]
-    .filter(Boolean)
-    .join(" ");
-
+import { ChangePasswordForm } from "../components/ChangePasswordForm";
+import { DeleteAccount } from "../components/DeleteAccount";
+import { DisplaySection } from "../components/DisplaySection";
+import { PersonalDetailsForm } from "../components/PersonalDetailsForm";
 
 export default function SettingsPage() {
-
     return (
+        <section className="min-h-screen bg-white px-6 py-8 pb-24 md:px-10 md:pb-10 dark:bg-dark-background">
+            <div className="mx-auto max-w-7xl">
+                <h1 className="text-3xl font-bold tracking-tight text-zinc-950 dark:text-white">Settings</h1>
 
-        <section className="min-h-screen bg-zinc-50 p-6 pb-24 md:pb-6 dark:bg-dark-background">
-            <div className="flex max-w-4xl flex-col gap-6">
-
-                <nav
-                    aria-label="Settings sections"
-                    className="flex gap-2 overflow-x-auto pb-2"
-                >
-                    <NavLink to="display" className={getLinkClasses}>
-                        Display
-                    </NavLink>
-                    <NavLink to="personal-details" className={getLinkClasses}>
-                        Personal Details
-                    </NavLink>
-                    <NavLink to="change-password" className={getLinkClasses}>
-                        Change Password
-                    </NavLink>
-                    <NavLink to="delete-account" className={getLinkClasses}>
-                        Delete Account
-                    </NavLink>
-                </nav>
-
-                <Outlet />
-
+                <div className="mt-6 max-w-5xl divide-y divide-zinc-200 border-t-2 border-zinc-900 dark:divide-white/10 dark:border-zinc-300">
+                    <DisplaySection />
+                    <PersonalDetailsForm />
+                    <ChangePasswordForm />
+                    <DeleteAccount />
+                </div>
             </div>
-
         </section>
-    )
+    );
 }

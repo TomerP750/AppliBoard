@@ -1,7 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 
-type ButtonVariant = "primary" | "secondary" | "ghost" | "headless";
+type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "headless";
 type ButtonSize = "sm" | "md";
 
 const baseClasses =
@@ -14,6 +14,8 @@ const variantClasses: Record<ButtonVariant, string> = {
         "border border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50 focus:ring-brand-primary/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800",
     ghost:
         "bg-transparent text-zinc-700 hover:bg-zinc-100 focus:ring-brand-primary/30 dark:text-zinc-200 dark:hover:bg-zinc-800",
+    danger:
+        "bg-rose-600 text-white hover:bg-rose-700 focus:ring-rose-500/40",
     headless: "",
 };
 

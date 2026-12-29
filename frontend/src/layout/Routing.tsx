@@ -6,10 +6,6 @@ import { SignupPage } from "../features/authentication/pages/SignupPage";
 import { AuthPanel } from "../features/authentication/pages/AuthPanel";
 import { lazy, Suspense } from "react";
 import { NotFoundPage } from "../shared/pages/NotFoundPage";
-import { DisplaySection } from "../features/dashboard/settings/components/DisplaySection";
-import { PersonalDetailsForm } from "../features/dashboard/settings/components/PersonalDetailsForm";
-import { ChangePasswordForm } from "../features/dashboard/settings/components/ChangePasswordForm";
-import { DeleteAccount } from "../features/dashboard/settings/components/DeleteAccount";
 import { ProtectedRoute } from "../features/authentication/components/ProtectedRoute";
 import { AiSummaryPage } from "../features/dashboard/ai_summary/current/pages/AiSummaryPage";
 import { AiSummaryHistoryPage } from "../features/dashboard/ai_summary/history/pages/AiSummaryHistoryPage";
@@ -46,13 +42,9 @@ export function Routing() {
                     <Route path="ai-summary/history" element={<SuspenseWrapper><AiSummaryHistoryPage /></SuspenseWrapper>} />
                     <Route path="applications" element={<SuspenseWrapper><ApplicationsPage /></SuspenseWrapper>} />
                     <Route path="notifications" element={<SuspenseWrapper><NotificationsPage /></SuspenseWrapper>} />
-                    <Route path="settings" element={<SuspenseWrapper><SettingsPage /></SuspenseWrapper>}>
-                        <Route index element={<Navigate to="display" replace />} />
-                        <Route path="display" element={<DisplaySection />} />
-                        <Route path="personal-details" element={<PersonalDetailsForm />} />
-                        <Route path="change-password" element={<ChangePasswordForm />} />
-                        <Route path="delete-account" element={<DeleteAccount />} />
-                    </Route>
+                    <Route path="settings" element={<SuspenseWrapper><SettingsPage /></SuspenseWrapper>} />
+                    {/* Settings used to be split into tabs, so old links to a tab still open the page. */}
+                    <Route path="settings/*" element={<Navigate to="/dashboard/settings" replace />} />
                 </Route>
             </Route>
 

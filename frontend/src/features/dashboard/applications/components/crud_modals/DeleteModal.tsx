@@ -57,9 +57,10 @@ export function DeleteModal({ applicationId, applicationName, isOpen, onClose }:
                         Cancel
                     </Button>
                     <Button
+                        variant="danger"
                         onClick={() => deleteJobApplication(applicationId)}
                         loading={isPending}
-                        className="min-h-11 rounded-none! bg-rose-600! hover:bg-rose-700! focus:ring-rose-500/40!"
+                        className="min-h-11 rounded-none!"
                     >
                         Delete application
                     </Button>

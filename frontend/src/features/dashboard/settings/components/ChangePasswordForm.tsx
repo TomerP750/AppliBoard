@@ -4,10 +4,12 @@ import { useMutation } from "@tanstack/react-query";
 import type { ChangePasswordDto } from "../models/ChangePasswordDto";
 import userService from "../api/userService";
 import { Button } from "../../../../shared/ui/Button";
-import { LockIcon } from "lucide-react";
 import { toast } from "react-toastify";
 import type { AxiosError } from "axios";
 import type { ApiErrorResponse } from "../../../../shared/models/ApiErrorResponse";
+import { SettingsSection } from "./SettingsSection";
+
+const fieldClassName = "min-h-11 rounded-none!";
 
 export function ChangePasswordForm() {
     
@@ -28,33 +30,29 @@ export function ChangePasswordForm() {
     };
 
     return (
-        <section className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-dark-surface sm:p-6">
-            <div className="mb-6">
-                <h2 className="inline-flex items-center gap-2 text-xl font-semibold text-zinc-900 dark:text-zinc-100">
-                    <LockIcon className="h-5 w-5" />
-                    <span>Change Password</span>
-                </h2>
-                <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                    Choose a strong password to keep your account secure.
-                </p>
-            </div>
-
+        <SettingsSection
+            title="Password"
+            description="Changing it logs you out on your other devices."
+        >
             <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
                 <Input
-                    label="Current Password"
+                    label="Current password"
                     type="password"
                     placeholder="Enter your current password"
                     autoComplete="current-password"
+                    className={fieldClassName}
                     error={errors.currentPassword?.message?.toString()}
                     {...register("currentPassword", {
                         required: "Current password is required",
                     })}
                 />
                 <Input
-                    label="New Password"
+                    label="New password"
                     type="password"
                     placeholder="Enter your new password"
                     autoComplete="new-password"
+                    className={fieldClassName}
+                    helperText="At least 8 characters"
                     error={errors.newPassword?.message?.toString()}
                     {...register("newPassword", {
                         required: "New password is required",
@@ -65,26 +63,21 @@ export function ChangePasswordForm() {
                     })}
                 />
                 <Input
-                    label="Confirm New Password"
+                    label="Confirm new password"
                     type="password"
-                    placeholder="Confirm your new password"
+                    placeholder="Re-enter your new password"
                     autoComplete="new-password"
+                    className={fieldClassName}
                     error={errors.confirmNewPassword?.message?.toString()}
                     {...register("confirmNewPassword", {
                         required: "Please confirm your new password",
                     })}
                 />
 
-                <div className="flex justify-end pt-2">
-                    <Button
-                        type="submit"
-                        loading={isPending}
-                        className="min-w-32"
-                    >
-                        Update Password
-                    </Button>
-                </div>
+                <Button type="submit" loading={isPending} className="min-h-11 min-w-36 self-start rounded-none!">
+                    Update password
+                </Button>
             </form>
-        </section>
+        </SettingsSection>
     );
 }
