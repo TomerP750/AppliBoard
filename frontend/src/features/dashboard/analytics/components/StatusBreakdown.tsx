@@ -6,7 +6,7 @@ type StatusBreakdownProps = {
     countByStatus: Record<Status, number>;
 };
 
-// In the order an application moves forward, the same as on the dashboard.
+// In the order an application moves forward.
 const STATUS_ORDER = [
     Status.PENDING,
     Status.IN_PROGRESS,

@@ -19,7 +19,7 @@ export default function DashboardIndex() {
 
             <DashboardGreeting
                 firstName={user?.firstName}
-                analytics={analytics}
+                applicationCount={analytics?.totalApplicationsSent}
                 isError={isError}
                 onRetry={() => refetch()}
                 onAddApplication={() => setAddModalOpen(true)}

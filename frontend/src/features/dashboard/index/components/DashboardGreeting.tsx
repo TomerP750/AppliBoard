@@ -1,19 +1,13 @@
 import { Plus, RotateCcw } from "lucide-react";
 import { Button } from "../../../../shared/ui/Button";
-import type { AnalyticsDto } from "../../analytics/models/AnalyticsDto";
-import { Status } from "../../applications/models/Status";
 import { pluralize } from "../utils/pluralize";
-import { PipelineBars } from "./PipelineBars";
 
-type PipelineOverviewProps = {
+type DashboardGreetingProps = {
+    firstName?: string;
     /** Undefined while loading or after a failed request. */
-    analytics?: AnalyticsDto;
+    applicationCount?: number;
     isError: boolean;
     onRetry: () => void;
-};
-
-type DashboardGreetingProps = PipelineOverviewProps & {
-    firstName?: string;
     onAddApplication: () => void;
 };
 
@@ -26,63 +20,29 @@ function getGreetingForHour(hour: number) {
     return "Good evening";
 }
 
-function getHeadline(analytics?: AnalyticsDto) {
-    if (!analytics) return "Where your job search stands";
-
-    const { totalApplicationsSent, countByStatus } = analytics;
-    if (totalApplicationsSent === 0) return "No applications yet";
-
-    // Same rule as the backend: any status other than Pending means the company answered.
-    const replyCount = totalApplicationsSent - countByStatus[Status.PENDING];
-    return `${pluralize(totalApplicationsSent, "application", "applications")} out, ${pluralize(replyCount, "reply", "replies")} back`;
+function getHeadline(applicationCount?: number) {
+    if (applicationCount === undefined) return "Where your job search stands";
+    if (applicationCount === 0) return "No applications yet";
+    return `${pluralize(applicationCount, "application", "applications")} sent`;
 }
 
-function PipelineOverview({ analytics, isError, onRetry }: PipelineOverviewProps) {
-    if (analytics && analytics.totalApplicationsSent > 0) {
-        return <PipelineBars countByStatus={analytics.countByStatus} />;
-    }
-
-    if (analytics) {
-        return (
-            <p className="max-w-lg text-white/80">
-                Add the first job you applied for. Each application shows up here as a bar that climbs as it moves forward.
-            </p>
-        );
-    }
-
-    if (isError) {
-        return (
-            <div role="alert" className="flex flex-wrap items-center gap-4">
-                <p>Couldn't load your application numbers.</p>
-                <Button
-                    variant="headless"
-                    onClick={onRetry}
-                    leftIcon={<RotateCcw size={16} aria-hidden="true" />}
-                    className={headerButtonClassName}
-                >
-                    Try again
-                </Button>
-            </div>
-        );
-    }
-
-    // Close to the loaded height at each width, so the page doesn't jump.
-    return <div aria-hidden="true" className="h-80 animate-pulse rounded-lg bg-white/10 motion-reduce:animate-none sm:h-60 lg:h-44" />;
-}
-
-export function DashboardGreeting({ firstName, analytics, isError, onRetry, onAddApplication }: DashboardGreetingProps) {
+export function DashboardGreeting({ firstName, applicationCount, isError, onRetry, onAddApplication }: DashboardGreetingProps) {
     const greeting = getGreetingForHour(new Date().getHours());
+    const isCountMissing = applicationCount === undefined;
 
     return (
-        <section aria-busy={!analytics && !isError} className="bg-brand-ink px-6 py-8 text-white md:px-10">
-            <div className="mx-auto flex max-w-7xl flex-col gap-8">
+        <section aria-busy={isCountMissing && !isError} className="bg-brand-ink px-6 py-8 text-white md:px-10">
+            <div className="mx-auto flex max-w-7xl flex-col gap-6">
 
-                <div className="flex flex-wrap items-start justify-between gap-5">
+                <div className="flex flex-wrap items-center justify-between gap-5">
                     <div className="min-w-0">
                         <p className="text-white/80">{firstName ? `${greeting}, ${firstName}` : greeting}</p>
                         <h1 className="mt-1 text-balance text-3xl font-bold leading-tight tracking-tight lg:text-4xl">
-                            {getHeadline(analytics)}
+                            {getHeadline(applicationCount)}
                         </h1>
+                        {applicationCount === 0 && (
+                            <p className="mt-2 max-w-lg text-white/80">Add the first job you applied for to start tracking it.</p>
+                        )}
                     </div>
 
                     <Button
@@ -95,7 +55,19 @@ export function DashboardGreeting({ firstName, analytics, isError, onRetry, onAd
                     </Button>
                 </div>
 
-                <PipelineOverview analytics={analytics} isError={isError} onRetry={onRetry} />
+                {isError && isCountMissing && (
+                    <div role="alert" className="flex flex-wrap items-center gap-4">
+                        <p>Couldn't load your application count.</p>
+                        <Button
+                            variant="headless"
+                            onClick={onRetry}
+                            leftIcon={<RotateCcw size={16} aria-hidden="true" />}
+                            className={headerButtonClassName}
+                        >
+                            Try again
+                        </Button>
+                    </div>
+                )}
 
             </div>
         </section>

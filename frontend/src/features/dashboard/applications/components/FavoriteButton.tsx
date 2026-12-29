@@ -46,8 +46,8 @@ export function FavoriteButton({ applicationId, isFavorite, className = "" }: Fa
     };
 
     const stateClassName = isFavorite
-        ? "text-amber-600 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-400/10"
-        : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-zinc-100";
+        ? "text-brand-primary-strong hover:bg-brand-primary/10 dark:text-brand-secondary"
+        : "text-zinc-500 hover:bg-zinc-200/60 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100";
 
     return (
         <Button

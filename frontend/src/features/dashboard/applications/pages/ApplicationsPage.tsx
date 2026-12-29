@@ -6,7 +6,7 @@ import { Button } from "../../../../shared/ui/Button";
 import { Pagination } from "../../../../shared/ui/Pagination";
 import { SearchInput } from "../../../../shared/ui/SearchInput";
 import jobApplicationService from "../api/jobApplicationService";
-import { ApplicationCard } from "../components/ApplicationCard";
+import { ApplicationsTable } from "../components/ApplicationsTable";
 import { CreateModal } from "../components/crud_modals/CreateModal";
 import { EmptyApplications } from "../components/EmptyApplications";
 import { FilterMenu } from "../components/FilterMenu";
@@ -56,7 +56,7 @@ export default function ApplicationsPage() {
     const { currentPage, totalPages, canGoToPreviousPage, canGoToNextPage } = usePaginationMetadata(applications, requestedPage);
 
     return (
-        <section className="flex h-dvh flex-col bg-zinc-50 p-6 pb-28 md:pb-6 dark:bg-dark-background">
+        <section className="flex h-dvh flex-col bg-white p-6 pb-28 md:pb-6 dark:bg-dark-background">
 
             <div className="flex min-h-0 w-full max-w-7xl flex-1 flex-col">
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -139,7 +139,7 @@ export default function ApplicationsPage() {
                     onClose={() => setAddModalOpen(false)}
                 />
 
-                <div className="mt-4 flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-zinc-200 dark:border-white/10">
+                <div className="mt-4 flex min-h-0 flex-1 flex-col overflow-hidden border-t-2 border-zinc-900 dark:border-zinc-300">
                     {isLoading ? (
                         <LoadingPage fullScreen={false} className="flex-1" message="Loading applications..." />
                     ) : isError ? (
@@ -151,18 +151,12 @@ export default function ApplicationsPage() {
                     ) : (
                         <>
                             {/* Keyed by page so the list scrolls back to the top when the page changes. */}
-                            <div key={currentPage} className="min-h-0 flex-1 overflow-y-auto p-4">
-                                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
-                                    {applicationsList.map((application) => (
-                                        <ApplicationCard
-                                            key={application.id}
-                                            application={application} />
-                                    ))}
-                                </div>
+                            <div key={currentPage} className="min-h-0 flex-1 overflow-y-auto">
+                                <ApplicationsTable applications={applicationsList} />
                             </div>
 
                             <Pagination
-                                className="shrink-0 px-4 pb-4"
+                                className="shrink-0"
                                 currentPage={currentPage}
                                 currentPageSize={requestedPageSize}
                                 totalPages={totalPages}
